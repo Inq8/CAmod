@@ -946,7 +946,7 @@ EVIS:
 		Strengths: • Strong vs Light Armor, Infantry
 		Weaknesses: • Weak vs Heavy Armor, Defenses\n• Cannot attack Aircraft
 	Health:
-		HP: 16000
+		HP: 17000
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Mobile:
@@ -1639,10 +1639,15 @@ GUNW:
 		RequiresCondition: travelerspeed
 		Modifier: 115
 	ReplacedInQueue:
-		Actors: shrw
+		Actors: shrw, bshw
 	Upgradeable@SHRW:
 		Type: shrw.upgrade
 		Actor: shrw
+		UpgradeAtActors: fix, rep, srep
+		BuildDuration: 100
+	Upgradeable@BSHW:
+		Type: bshw.upgrade
+		Actor: bshw
 		UpgradeAtActors: fix, rep, srep
 		BuildDuration: 100
 	Encyclopedia:

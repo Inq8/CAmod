@@ -52,7 +52,7 @@ namespace OpenRA.Mods.CA.Widgets.Logic
 		const string UnknownFactionName = "faction-unknown.name";
 
 		[FluentReference]
-		const string UnknownFactionDesc = "faction-unknown.desc";
+		const string UnknownFactionDesc = "faction-unknown.description";
 
 		[FluentReference]
 		const string Gone = "label-client-state-disconnected";

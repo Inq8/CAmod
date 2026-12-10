@@ -48,10 +48,10 @@ NavalDropPaths = {
 
 -- Other Variables
 
-HaloDropStart = AdjustDelayForDifficulty(DateTime.Minutes(17))
-HaloDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 6, Max = 18, RampDuration = DateTime.Minutes(10) })
-NavalDropStart = AdjustDelayForDifficulty(DateTime.Minutes(19))
-NavalDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 6, Max = 14, RampDuration = DateTime.Minutes(10) })
+HaloDropStart = AdjustDelayForDifficulty(DateTime.Minutes(16))
+HaloDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 6, Max = 18, RampDuration = DateTime.Minutes(8) })
+NavalDropStart = AdjustDelayForDifficulty(DateTime.Minutes(18))
+NavalDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 6, Max = 14, RampDuration = DateTime.Minutes(8) })
 
 HoldOutTime = {
 	easy = DateTime.Minutes(7),
@@ -97,7 +97,7 @@ Squads = {
 				}
 			},
 			vhard = AdjustCompositionsForDifficulty(UnitCompositions.Soviet, "hard"),
-			brutal = AdjustCompositionsForDifficulty(UnitCompositions.Soviet, "hard")
+			brutal = AdjustCompositionsForDifficulty(UnitCompositions.Soviet, "vhard")
 		},
 		AttackPaths = SovietNorthernAttackPaths
 	},

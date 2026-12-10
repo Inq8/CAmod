@@ -50,7 +50,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var targetTypes = target.Actor?.GetEnabledTargetTypes() ?? new BitSet<TargetableType>();
 
-			if (Info.ValidTargets != null && !Info.ValidTargets.Overlaps(targetTypes))
+			if (!Info.ValidTargets.IsEmpty && !Info.ValidTargets.Overlaps(targetTypes))
 				return;
 
 			shotsFired++;
