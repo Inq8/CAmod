@@ -28,6 +28,19 @@ namespace OpenRA.Mods.CA.Activities
 			this.spawnerMaster = spawnerMaster;
 		}
 
+		public override bool Tick(Actor self)
+		{
+			var range = spawnerMaster.CarrierMasterInfo.EnterRange;
+			if (!IsCanceling && !master.IsDead && master.IsInWorld && range.Length > 0
+				&& (self.CenterPosition - master.CenterPosition).LengthSquared <= range.LengthSquared)
+			{
+				OnEnterComplete(self, master);
+				return true;
+			}
+
+			return base.Tick(self);
+		}
+
 		protected override void OnEnterComplete(Actor self, Actor targetActor)
 		{
 			if (master.IsDead)

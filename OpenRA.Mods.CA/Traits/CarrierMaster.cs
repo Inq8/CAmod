@@ -50,6 +50,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("If true, all slaves must be inside carrier before rearming.")]
 		public readonly bool RearmAsGroup = false;
 
+		[Desc("Maximum distance from the carrier at which returning slaves can enter.",
+			"Set to zero to require normal entry.")]
+		public readonly WDist EnterRange = WDist.Zero;
+
 		[GrantedConditionReference]
 		[Desc("The condition to grant to self while spawned units are loaded.",
 			"Condition can stack with multiple spawns.")]
@@ -61,6 +65,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		[GrantedConditionReference]
 		public IEnumerable<string> LinterSpawnContainConditions { get { return SpawnContainConditions.Values; } }
+
+		public override void RulesetLoaded(Ruleset rules, ActorInfo ai)
+		{
+			base.RulesetLoaded(rules, ai);
+
+			if (EnterRange < WDist.Zero)
+				throw new YamlException("CarrierMaster.EnterRange must be non-negative.");
+		}
 
 		public override object Create(ActorInitializer init) { return new CarrierMaster(init, this); }
 	}
