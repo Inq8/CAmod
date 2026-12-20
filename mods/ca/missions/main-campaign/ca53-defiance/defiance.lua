@@ -454,4 +454,10 @@ InitNod = function()
 	SetupUnitDefenders(Nod)
 
 	InitAttackSquad(Squads.Nod, Nod)
+
+	local groundUnitProducers = Nod.GetActorsByTypes({ "hand", "airs" })
+
+	Trigger.OnAllKilledOrCaptured(groundUnitProducers, function()
+		Squads.Yuri.AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 40, Max = 80 })
+	end)
 end

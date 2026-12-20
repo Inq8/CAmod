@@ -41,9 +41,9 @@ UnitBuildTimeMultipliers = {
 AttackValueMultipliers = {
 	easy = 0.5, -- standard min 20/s, max 40/s
 	normal = 1, -- standard min 40/s, max 80/s
-	hard = 1.5, -- standard min 60/s, max 120/s
-	vhard = 2, -- standard min 80/s, max 160/s
-	brutal = 2.25 -- standard min 90/s, max 180/s
+	hard = 1.4, -- standard min 56/s, max 112/s
+	vhard = 1.8, -- standard min 72/s, max 144/s
+	brutal = 2.2 -- standard min 88/s, max 176/s
 }
 
 NormalRampDuration = DateTime.Minutes(17)
@@ -59,9 +59,9 @@ RampDurationMultipliers = {
 AttackDelayMultipliers = {
 	easy = 1.5,
 	normal = 1,
-	hard = 0.83,
-	vhard = 0.66,
-	brutal = 0.5
+	hard = 0.86,
+	vhard = 0.72,
+	brutal = 0.58
 }
 
 AirAttackDelayMultipliers = {

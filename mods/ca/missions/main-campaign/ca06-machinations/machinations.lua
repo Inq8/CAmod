@@ -126,7 +126,7 @@ Squads = {
 		AttackPaths = NodNavalAttackPath
 	},
 	ICBMSubs = {
-		Delay = DateTime.Minutes(15),
+		Delay = DateTime.Minutes(20),
 		AttackValuePerSecond = { Min = 8, Max = 16 },
 		Compositions = {
 			brutal = {
@@ -137,9 +137,9 @@ Squads = {
 	},
 	LabDefense = {
 		ActiveCondition = function()
-			return CountConyards(Nod) < 2 and DateTime.GameTime >= DateTime.Minutes(15)
+			return CountConyards(Nod) < 2 and DateTime.GameTime >= DateTime.Minutes(20)
 		end,
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 20 }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 20 }),
 		DispatchDelay = DateTime.Seconds(15),
 		FollowLeader = true,
 		ProducerActors = { Infantry = { NodQuarryHand }, Vehicles = { NodQuarryAirstrip } },
