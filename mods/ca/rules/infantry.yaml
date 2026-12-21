@@ -75,7 +75,7 @@ DOG:
 		Range: 6c0
 	DetectCloaked@Mine:
 		DetectionTypes: Mine
-		Range: 7c0
+		Range: 6c0
 	RangedGpsRadarProvider:
 		Range: 10c0
 		TargetTypes: Infantry
@@ -257,7 +257,7 @@ E3:
 	Inherits: ^Soldier
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMovePrioritizeAir
 	Inherits@Inspirable: ^Inspirable
-	Inherits@HeroOfTheUnionTargetable: ^HeroOfTheUnionTargetable
+	Inherits@HeroOfTheUnionTargetableRocket: ^HeroOfTheUnionTargetableRocket
 	Buildable:
 		Queue: InfantrySQ, InfantryMQ
 		BuildAtProductionType: Soldier
@@ -301,6 +301,7 @@ E3:
 		RequiresCondition: cryw-upgrade
 	# Prevents attack moving forwards when main weapon is paused for reload
 	Armament@Targeter:
+		Name: targeter
 		Weapon: DragonTargeter
 		LocalOffset: 0,0,500
 	Armament@BATF:
@@ -320,6 +321,7 @@ E3:
 	TakeCover:
 		ProneOffset: 384,0,-395
 	AttackFrontal:
+		Armaments: primary, secondary, targeter
 		PauseOnCondition: being-warped || blinded || reapersnare
 		FacingTolerance: 0
 	ProducibleWithLevel:
@@ -338,8 +340,9 @@ E3:
 	WithInfantryBody@CRYO:
 		IdleSequences: idle-cryo1, idle-cryo2
 		StandSequences: stand-cryo, stand-cryo2
-		AttackSequences: shoot-cryo
-		DefaultAttackSequence: shoot-cryo
+		AttackSequences:
+			primary: shoot-cryo
+			secondary: shoot-cryo
 		MoveSequence: run-cryo
 		RequiresCondition: cryw-upgrade && !parachute && !being-warped && !reapersnare
 	WithDeathAnimation:
@@ -433,7 +436,7 @@ U3:
 		RequiresCondition: cryw-upgrade
 	Armament@AIDummyAiming: ## Hack: Make AI deploy to attack air
 		PauseOnCondition: being-warped
-		RequiresCondition: botowner && !deployed
+		RequiresCondition: owned-by-ai && !deployed
 		Weapon: AirDummyAim
 	AmmoPool:
 		Ammo: 1
@@ -525,7 +528,7 @@ U3:
 		ArmamentNames: deployed
 	RejectsOrders@deployment:
 		Reject: AttackMove, AssaultMove
-		RequiresCondition: !botowner && deployed && !berserk
+		RequiresCondition: !owned-by-ai && deployed && !berserk
 	Convertible:
 		SpawnActors: N3C
 	AttackMove:
@@ -538,12 +541,12 @@ U3:
 		VoiceSet: GGIVoice
 	Crushable:
 		RequiresCondition: !invulnerability && !being-warped && undeployed
-	AutoDeployer@AI:
-		RequiresCondition: botowner && !deployed && !parachute
-		DeployChance: 100
-		DeployTrigger: Attack
-		DeployTicks: 5
-		UndeployTicks: 50
+	IssueOrderToBot:
+		RequiresCondition: undeployed && !parachute && !reapersnare && !berserk
+		OrderName: GrantConditionOnDeploy
+		OrderChance: 100
+		OrderTrigger: Attack
+		OrderInterval: 35
 	Encyclopedia:
 		Category: Allies/Infantry
 	EncyclopediaExtras:
@@ -907,12 +910,17 @@ E7:
 		Cursor: c4
 		OutsideRangeCursor: c4
 		Name: secondary
+		PauseOnCondition: disembarked
 	AttackFrontal:
 		PauseOnCondition: being-warped || blinded || reapersnare
 		Armaments: primary, secondary
 		FacingTolerance: 0
 	AutoTarget:
 		AllowMovement: false
+	GrantTimedCondition@ExitCargo:
+		Condition: disembarked
+		RequiresCondition: !passenger
+		Duration: 75
 	WithInfantryBody:
 		DefaultAttackSequence: shoot
 		StandSequences: stand
@@ -1304,6 +1312,7 @@ HACK:
 		Angle: 60
 		Width: 86
 		Offset: 0,0,50
+		ValidRelationships: Ally, Enemy, Neutral
 	AutoTarget:
 		InitialStance: HoldFire
 		InitialStanceAI: AttackAnything
@@ -1314,10 +1323,7 @@ HACK:
 		RequiresCondition: bothacking
 	GrantCondition@AIHACKER:
 		Condition: bothacking
-		RequiresCondition: botowner && is-hacking
-	GrantConditionOnBotOwner@AIHACKER:
-		Condition: botowner
-		Bots: brutal, vhard, hard, normal, easy, naval
+		RequiresCondition: owned-by-ai && is-hacking
 	Encyclopedia:
 		Category: Nod/Infantry
 		HideBuildable: True
@@ -1740,7 +1746,7 @@ N3:
 	Inherits: ^Soldier
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMovePrioritizeAir
 	Inherits@Inspirable: ^Inspirable
-	Inherits@HeroOfTheUnionTargetable: ^HeroOfTheUnionTargetable
+	Inherits@HeroOfTheUnionTargetableRocket: ^HeroOfTheUnionTargetableRocket
 	Buildable:
 		Queue: InfantrySQ, InfantryMQ
 		BuildAtProductionType: Soldier
@@ -1785,6 +1791,7 @@ N3:
 		RequiresCondition: tibcore-upgrade
 	# Prevents attack moving forwards when main weapon is paused for reload
 	Armament@Targeter:
+		Name: targeter
 		Weapon: DragonTargeter
 		LocalOffset: 0,0,500
 	Armament@BATF:
@@ -1807,10 +1814,13 @@ N3:
 	TakeCover:
 		ProneOffset: 384,0,-395
 	AttackFrontal:
+		Armaments: primary, secondary, targeter
 		PauseOnCondition: being-warped || blinded || reapersnare
 		FacingTolerance: 0
 	WithInfantryBody:
-		DefaultAttackSequence: shoot
+		AttackSequences:
+			primary: shoot
+			secondary: shoot
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:
@@ -1897,9 +1907,6 @@ N4:
 	ReplacedInQueue:
 		Actors: n5
 	-RangeMultiplier@HeroOfTheUnion:
-	FirepowerMultiplier@HeroOfTheUnion:
-		RequiresCondition: herooftheunion
-		Modifier: 120
 	SpeedMultiplier@BlackHand:
 		RequiresCondition: player-blackh
 		Modifier: 120
@@ -2004,6 +2011,12 @@ N5:
 		ChargingColor: 008800
 		Instant: true
 		DeploySound: tibsurge.aud
+	IssueOrderToBot:
+		RequiresCondition: !being-warped && !reapersnare && !parachute && !berserk
+		OrderName: GrantTimedConditionOnDeploy
+		OrderTrigger: Attack, Damage
+		OrderChance: 100
+		OrderInterval: 830
 	Targetable@ChemWarrior:
 		TargetTypes: ChemWarrior
 	SpeedMultiplier@BlackHand:
@@ -2075,6 +2088,7 @@ RMBO:
 		Cursor: c4
 		OutsideRangeCursor: c4
 		Name: secondary
+		PauseOnCondition: disembarked
 	AttackFrontal:
 		Voice: Attack
 		Armaments: primary, secondary
@@ -2082,6 +2096,10 @@ RMBO:
 		FacingTolerance: 0
 	AutoTarget:
 		AllowMovement: false
+	GrantTimedCondition@ExitCargo:
+		Condition: disembarked
+		RequiresCondition: !passenger
+		Duration: 75
 	WithInfantryBody:
 		DefaultAttackSequence: shoot
 		IdleSequences: idle1,idle2,idle3
@@ -2639,6 +2657,16 @@ CONF:
 		ConcurrentLimit: 1
 		KillExcessDamageTypes: SmallExplosionDeath
 		AvoidActors: true
+	IssueOrderToBot:
+		RequiresCondition: !being-warped && !blinded && !reapersnare && !parachute && !berserk
+		OrderName: SpawnActorAbility
+		OrderTrigger: BecomingIdle, Attack
+		OrderChance: 100
+		OrderInterval: 760
+		Range: 3c0
+		ValidTargets: Infantry, Cyborg
+		ValidRelationships: Ally
+		TargetDistance: Closest
 	WithSpawnedActorIdentifier:
 		Type: SelectionBox
 		BoundsMargin: 2,2
@@ -2690,7 +2718,7 @@ ACOL:
 	Health:
 		HP: 9000
 	Mobile:
-		Speed: 60
+		Speed: 66
 		Voice: Move
 	RevealsShroud:
 		Range: 5c0
@@ -2789,6 +2817,7 @@ JJET:
 	Inherits@atomize: ^Atomizable
 	Inherits@Blindable: ^Blindable
 	Inherits@BERSERK: ^Berserk
+	Inherits@BotGroundProductionBonus: ^BotGroundProductionBonus
 	Huntable:
 	ClassicFacingBodyOrientation:
 		QuantizedFacings: 8
@@ -2838,7 +2867,7 @@ JJET:
 		RevealGeneratedShroud: True
 		RequiresCondition: revealonfire
 	RevealOnDeath:
-		Duration: 100
+		Duration: 5
 		Radius: 2c512
 	Buildable:
 		Queue: InfantrySQ, InfantryMQ
@@ -2868,6 +2897,8 @@ JJET:
 	Targetable@AIRBORNE:
 		RequiresCondition: airborne && !being-warped
 		TargetTypes: AirSmall
+	Targetable@TEMPORAL:
+		TargetTypes: TemporalAir
 	DeathSounds@NORMAL:
 		Voice: Die
 		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath
@@ -2886,8 +2917,8 @@ JJET:
 		CruiseAltitude: 1c0
 		IdealSeparation: 0c384
 		InitialFacing: 92
-		Speed: 118
-		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
+		Speed: 92
+		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
 		AirborneCondition: airborne
 		CruisingCondition: cruising
 		CanHover: true
@@ -2990,8 +3021,6 @@ BJET:
 		Weaknesses: • Weak vs Heavy Armor\n• Has difficulty hitting moving targets\n• Cannot attack Aircraft
 	Tooltip:
 		Name: Bombardier
-	Aircraft:
-		Speed: 100
 	Armament@AIRBORNE:
 		Weapon: GrenadeJJ
 		LocalOffset: 0,0,180
@@ -3203,15 +3232,12 @@ DESO:
 		Sequence: deploy
 		BodyNames: deployed
 	-ReplacedInQueue:
-	AutoDeployer@AI:
-		RequiresCondition: botowner && !deployed && !parachute
-		DeployChance: 20
-		DeployTrigger: Attack
-		DeployTicks: 5
-		UndeployTicks: 50
-	GrantConditionOnBotOwner@IAMBOT:
-		Condition: botowner
-		Bots: brutal, vhard, hard, normal, easy, naval, campaign
+	IssueOrderToBot:
+		RequiresCondition: undeployed && !parachute && !reapersnare && !berserk
+		OrderName: GrantConditionOnDeploy
+		OrderChance: 20
+		OrderTrigger: Attack
+		OrderInterval: 55
 	EncyclopediaExtras:
 		RenderPreviewActor: deso.preview
 
@@ -3307,6 +3333,7 @@ N3C:
 		Speed: 46
 		Voice: Move
 	AttackFrontal:
+		Armaments: primary, secondary, targeter
 		Voice: Attack
 		PauseOnCondition: being-warped || blinded || reapersnare
 		FacingTolerance: 0
@@ -3319,7 +3346,9 @@ N3C:
 	Voiced:
 		VoiceSet: CyborgVoice
 	WithInfantryBody:
-		DefaultAttackSequence: shoot
+		AttackSequences:
+			primary: shoot
+			secondary: shoot
 	Armament@PRIMARY:
 		Weapon: RedEye.CYB
 		LocalOffset: 0,0,500
@@ -3344,6 +3373,7 @@ N3C:
 		RequiresCondition: tibcore-upgrade
 	# Prevents attack moving forwards when main weapon is paused for reload
 	Armament@Targeter:
+		Name: targeter
 		Weapon: DragonTargeter
 		LocalOffset: 0,0,500
 	Armament@BATF:
@@ -3551,7 +3581,7 @@ BRUT:
 	TooltipExtras:
 		Strengths: • Strong vs Heavy Armor, Light Armor, Infantry
 		Weaknesses: • Cannot attack Aircraft
-		Attributes: • Immune to mind control\n• Self heals to 50% out of combat
+		Attributes: • Immune to mind control\n• Self heals to 50% out of combat\n• Controllable while affected by chaos gas
 	RenderSprites:
 	Valued:
 		Cost: 450
@@ -3574,8 +3604,6 @@ BRUT:
 		DecorationBounds: 640, 896, 0, -341
 	Targetable@MindControlImmune:
 		TargetTypes: MindControlImmune
-	Targetable@ChaosImmune:
-		TargetTypes: ChaosImmune
 	Targetable@DogImmune:
 		TargetTypes: DogImmune
 	Voiced:
@@ -3630,6 +3658,20 @@ BRUT:
 	SpeedMultiplier@Improved:
 		RequiresCondition: impmuta-upgrade
 		Modifier: 120
+	-Berserkable@BERSERK:
+	-RejectsOrders@BERSERK:
+	WithIdleOverlay@BERSERK:
+		Sequence: infantry
+		Image: frenzy-overlay
+		Palette: frenzyoverlay
+		RequiresCondition: berserkactive
+		IsDecoration: True
+	GrantConditionOnDamageState@CriticalBerserk:
+		Condition: critically-damaged
+		ValidDamageStates: Critical
+	GrantCondition@CriticalBerserk:
+		Condition: berserkactive
+		RequiresCondition: impmuta-upgrade && critically-damaged
 	-TakeCover:
 	-Captures@DRIVER_KILL:
 	-CaptureManager:
@@ -4086,7 +4128,7 @@ YURI:
 	Armament@AIDummyAiming: ## Hack: Make AI deploy to attack structures
 		PauseOnCondition: being-warped
 		Name: aidummy
-		RequiresCondition: botowner && !deployed
+		RequiresCondition: owned-by-ai && !deployed
 		Weapon: YuriDummyAim
 	Armament@BATF:
 		Name: batf
@@ -4113,6 +4155,7 @@ YURI:
 		Offset: 0,0,511
 		Angle: 32
 		Width: 116
+		ValidRelationships: Ally, Enemy, Neutral
 	WithIdleOverlay@mindcontrolling:
 		Sequence: mc
 		Palette: scrin
@@ -4137,7 +4180,7 @@ YURI:
 		ShowSelectionBarWhenFull: false
 		StartsFullyCharged: true
 		Voice: Demolish
-		PauseOnCondition: being-warped || parachute
+		PauseOnCondition: being-warped || parachute || disembarked
 		DischargingColor: bb0000
 		ChargingColor: cc00cc
 		Instant: true
@@ -4145,6 +4188,10 @@ YURI:
 		PauseOnCondition: !ammo || being-warped || blinded || reapersnare || parachute
 		Armaments: primary, secondary, aidummy
 		FacingTolerance: 0
+	GrantTimedCondition@ExitCargo:
+		Condition: disembarked
+		RequiresCondition: !passenger
+		Duration: 75
 	RevealsShroud:
 		Range: 7c0
 	Passenger:
@@ -4184,17 +4231,15 @@ YURI:
 		TargetTypes: ChaosImmune
 	GrantConditionOnAttack@AI:
 		Condition: aiattack
-		RequiresCondition: botowner
+		RequiresCondition: owned-by-ai
 		ArmamentNames: aidummy
 		RevokeDelay: 60
-	AutoDeployer@AI:
-		RequiresCondition: aiattack && botowner && !deployed && !parachute
-		DeployChance: 100
-		DeployTrigger: Attack
-		DeployTicks: 100
-	GrantConditionOnBotOwner@IAMBOT:
-		Condition: botowner
-		Bots: brutal, vhard, hard, normal, easy, naval, campaign
+	IssueOrderToBot:
+		RequiresCondition: aiattack && !deployed && !parachute && !reapersnare
+		OrderName: GrantTimedConditionOnDeploy
+		OrderChance: 100
+		OrderTrigger: Attack
+		OrderInterval: 31
 	AutoTargetPriority@VEHCOOLDOWN:
 		ValidTargets: Infantry
 		InvalidTargets: NoAutoTarget
@@ -4321,7 +4366,7 @@ SEAL:
 	GrantConditionOnAttack@PreparingC4:
 		Condition: preparing-c4
 		ArmamentNames: tertiary
-		RevokeDelay: 26
+		RevokeDelay: 27
 	AttackFrontal:
 		Voice: Attack
 		Armaments: primary, secondary, tertiary
@@ -4395,7 +4440,7 @@ ENLI:
 	TooltipExtras:
 		Strengths: • Strong vs Heavy Armor, Light Armor
 		Weaknesses: • Weak vs Infantry\n• Cannot attack Aircraft
-		Attributes: • Heals on Tiberium\n• Damage scales with the max health of the target\n• Special Ability: EMP Blast
+		Attributes: • Heals on Tiberium\n• Damage scales with target's max health\n• Special Ability: EMP Blast
 	Valued:
 		Cost: 1000
 	Tooltip:
@@ -4414,7 +4459,7 @@ ENLI:
 	Health:
 		HP: 30000
 	Mobile:
-		Speed: 54
+		Speed: 66
 		Voice: Move
 		PauseOnCondition: being-warped || empdisable
 	AttackFrontal:
@@ -4480,6 +4525,18 @@ ENLI:
 	AmmoPool:
 		Armaments: secondary
 		Ammo: 1
+	IssueOrderToBot:
+		RequiresCondition: !being-warped && !empdisable && !blinded && !parachute && !reapersnare && !berserk
+		OrderName: TargetedAttackAbilityAttack
+		OrderTrigger: Attack
+		UseTargetLocation: false
+		OrderChance: 100
+		OrderInterval: 505
+		Range: 7c0
+		ValidTargets: Vehicle, Ship, Building
+		InvalidTargets: Cyborg, EmpImmune
+		ValidRelationships: Enemy
+		TargetDistance: Random
 	ReloadAmmoPoolCA:
 		Delay: 500 # equal to reload time of weapon
 		Count: 1
@@ -4569,13 +4626,11 @@ CDOG:
 	Armor:
 		Type: Light
 	Health:
-		HP: 14000
+		HP: 12000
 	Voiced:
 		VoiceSet: CyberdogVoice
 	Armament:
 		Weapon: CyberdogJaw
-	GrantConditionOnAttack:
-		RevokeDelay: 25
 	Targetable@Cyborg:
 		TargetTypes: Cyborg
 		RequiresCondition: !parachute && !being-warped
@@ -4632,6 +4687,7 @@ MORT.Chem:
 CSCR:
 	Inherits: ^Cyborg
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@InfiltratorStolenTech: ^InfiltratorStolenTech
 	Buildable:
@@ -4692,6 +4748,7 @@ CMSR:
 	Inherits: ^Soldier
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@Inspirable: ^Inspirable
+	Inherits@HeroOfTheUnionTargetable: ^HeroOfTheUnionTargetable
 	Buildable:
 		Queue: InfantrySQ, InfantryMQ
 		BuildAtProductionType: Soldier
@@ -4741,27 +4798,43 @@ CMSR:
 		Types: Veterancy
 		Prerequisites: barracks.upgraded
 	ProximityExternalCondition@Inspiration:
-		Range: 7c0
+		Range: 6c0
 		Condition: cmsr-inspiration
 		ValidRelationships: Ally
 		AffectsParent: true
-		RequiresCondition: !passenger
+		RequiresCondition: !passenger && !herooftheunion
+	ProximityExternalCondition@HeroInspiration:
+		Range: 8c0
+		Condition: cmsr-inspiration
+		ValidRelationships: Ally
+		AffectsParent: true
+		RequiresCondition: !passenger && herooftheunion
 	WithDecoration@CMSRPIP:
 		Image: pips
 		Sequence: pip-cmsr
 		Palette: effect
 		Position: TopLeft
 		ValidRelationships: Ally, Enemy, Neutral
-	WithRadiatingCircle:
-		EndRadius: 7c0
+	WithRadiatingCircle@Inspiration:
+		EndRadius: 6c0
 		Interval: 75
 		Duration: 50
 		ValidRelationships: Ally
 		AlwaysShowMaxRange: true
+		RequiresCondition: !herooftheunion
+	WithRadiatingCircle@HeroInspiration:
+		EndRadius: 8c0
+		Interval: 75
+		Duration: 50
+		ValidRelationships: Ally
+		AlwaysShowMaxRange: true
+		RequiresCondition: herooftheunion
 	IgnoresDisguise:
 	DetectCloaked:
 		DetectionTypes: Cloak, AirCloak
 		Range: 5c0
+	Targetable@Commissar:
+		TargetTypes: Commissar
 	Encyclopedia:
 		Category: Soviets/Infantry
 
@@ -4845,6 +4918,16 @@ ZTRP:
 		MaxDistance: 7
 		Speed: 175
 		RequiresCondition: !being-warped && !reapersnare
+	IssueOrderToBot:
+		OrderName: TargetedLeapOrderLeap
+		OrderTrigger: Damage
+		RequiresCondition: !being-warped && !reapersnare && !parachute && !berserk
+		OrderChance: 100
+		OrderInterval: 255
+		Range: 7c0
+		ValidTargets: Ground, Air
+		ValidRelationships: Ally
+		TargetDistance: Furthest
 	Contrail@Jumping:
 		Offset: -30,0,350
 		StartColorUsePlayerColor: false
@@ -4896,6 +4979,8 @@ ZRAI:
 	TargetedLeapAbility:
 		MaxDistance: 10
 		Speed: 200
+	IssueOrderToBot:
+		Range: 10c0
 	EncyclopediaExtras:
 		AdditionalInfo: Requires Seek & Destroy Strategy.
 
@@ -4920,6 +5005,7 @@ ZDEF:
 	Health:
 		HP: 20000
 	-TargetedLeapAbility:
+	-IssueOrderToBot:
 	-Contrail@Jumping:
 	-WithShadow@Jump:
 	-Targetable@Jump:
@@ -4942,6 +5028,12 @@ ZDEF:
 		UndeploySound: gshielddown.aud
 		Voice: Shield
 		Instant: true
+	IssueOrderToBot:
+		RequiresCondition: !being-warped && !reapersnare && !parachute && !berserk
+		OrderName: GrantTimedConditionOnDeploy
+		OrderTrigger: Damage
+		OrderChance: 100
+		OrderInterval: 955
 	WithRadiatingCircle@ZoneDefenderShield:
 		EndRadius: 2c0
 		Color: 00eecc10
@@ -5388,6 +5480,17 @@ REAP:
 		Count: 1
 		ShowSelectionBar: true
 		SelectionBarColor: 00cc00
+	IssueOrderToBot:
+		RequiresCondition: !being-warped && !empdisable && !blinded  && !parachute && !reapersnare && !berserk
+		OrderName: TargetedAttackAbilityAttack
+		OrderTrigger: Attack
+		UseTargetLocation: false
+		OrderChance: 100
+		OrderInterval: 380
+		Range: 8c0
+		ValidTargets: Infantry, Cyborg
+		ValidRelationships: Enemy
+		TargetDistance: Random
 	Encyclopedia:
 		Category: Nod/Infantry
 	EncyclopediaExtras:

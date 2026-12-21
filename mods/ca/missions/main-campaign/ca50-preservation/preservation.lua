@@ -1,17 +1,14 @@
 MissionDir = "ca|missions/main-campaign/ca50-preservation"
 
 ScrinAttackPaths = {
-	{ ScrinWaypoint1.Location, ScrinWaypoint2.Location },
-    { ScrinWaypoint3.Location, ScrinWaypoint4.Location },
-    { ScrinWaypoint5.Location, ScrinWaypoint6.Location },
-    { ScrinWaypoint5.Location, ScrinWaypoint6.Location, ScrinWaypoint7.Location },
-    { ScrinWaypoint5.Location, ScrinWaypoint8.Location },
+	{ ScrinWaypoint1.Location, ScrinWaypoint2.Location, MiddleGateway.Location },
+    { ScrinWaypoint5.Location, ScrinWaypoint6.Location, WestGateway.Location },
+	-- more added after 10 mins
 }
 
 SovietAttackPaths = {
-	{ SovietWaypoint1.Location, SovietWaypoint2.Location },
-    { SovietWaypoint1.Location, SovietWaypoint2.Location },
-    { SovietWaypoint4.Location, SovietWaypoint5.Location },
+	{ SovietWaypoint1.Location, SovietWaypoint2.Location, EastGateway.Location },
+	-- more added after 10 mins
 }
 
 SuperweaponsEnabledTime = {
@@ -80,6 +77,9 @@ MaleficFleetCompositions = {
 	brutal = { "pac", "deva", "pac", "deva", "pac" },
 }
 
+SharedTempleDamageNotificationTicks = 0
+TempleDamageNotificationTicks = {}
+
 if IsHardOrAbove() then
 	table.insert(UnitCompositions.Scrin, {
 		Infantry = { "s3", "s4", "evis", "evis", "evis", "evis", "s1", "s1", "s4", "s1", "s4", "s1", "s4", "s1", "mast" },
@@ -96,6 +96,13 @@ if IsHardOrAbove() then
 			MinTime = DateTime.Minutes(18),
 			RequiredTargetCharacteristics = { "MassInfantry" }
 		})
+		table.insert(UnitCompositions.Scrin, {
+			Infantry = { "s2", "s2", "s2", "s2", "s2", "s2", "s2", "s2", "evis", "evis", "s2", "s2", "s2", "s2" },
+			Vehicles = { "shrw", "shrw", "shrw", "shrw", "shrw", "shrw", "shrw", "shrw", "shrw", "shrw" },
+			MinTime = DateTime.Minutes(16),
+			RequiredTargetCharacteristics = { "MassAir" },
+			IsSpecial = true
+		})
 	end
 end
 
@@ -103,20 +110,41 @@ NextMaleficFleetSpawnIndex = 1
 
 Squads = {
 	ScrinMain = {
-		InitTimeAdjustment = -DateTime.Minutes(4),
+		InitTimeAdjustment = -DateTime.Minutes(3),
 		Compositions = AdjustCompositionsForDifficulty(UnitCompositions.Scrin),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40, RampDuration = DateTime.Minutes(15) }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40 }),
 		FollowLeader = true,
 		AttackPaths = ScrinAttackPaths,
-		Delay = AdjustDelayForDifficulty(DateTime.Minutes(1)),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(3)),
 	},
 	SovietMain = {
-		InitTimeAdjustment = -DateTime.Minutes(4),
+		InitTimeAdjustment = -DateTime.Minutes(3),
 		Compositions = AdjustCompositionsForDifficulty(UnitCompositions.Soviet),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40, RampDuration = DateTime.Minutes(15) }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40 }),
 		FollowLeader = true,
 		AttackPaths = SovietAttackPaths,
-		Delay = AdjustDelayForDifficulty(DateTime.Minutes(2)),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(3)),
+	},
+	ScrinMeatWaves = {
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 5, Max = 30, RampDuration = DateTime.Minutes(25) }),
+		Compositions = {
+			{ Infantry = { "s3", "s1", "s1", "s1", "s1", "s1", "s1", "s3" } },
+			{ Infantry = { "s3", "s1", "s1", "s1", "s1", "s1", "s1", "s3", "s1", "s1", "s1", "s3" } },
+			{ Infantry = { "s3", "s1", "s1", "s1", "s1", "s1", "s1", "s3", "s1", "s1", "s1", "s3", "s1", "s1", "s1", "s3", "evis" }, MinTime = DateTime.Minutes(6) },
+		},
+		FollowLeader = true,
+		AttackPaths = ScrinAttackPaths,
+	},
+	SovietMeatWaves = {
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 5, Max = 30, RampDuration = DateTime.Minutes(25) }),
+		Compositions = {
+			{ Infantry = { "e3", "e1", "e1", "e1", "e1", "e1", "e1", "e3" } },
+			{ Infantry = { "e3", "e1", "e1", "e1", "e1", "e1", "e1", "e3", "e1", "e1", "e1", "e3" } },
+			{ Infantry = { "e3", "e1", "e1", "e1", "e1", "e1", "e1", "e3", "e1", "e1", "e1", "e3", "e1", "e1", "e1", "e3", "cmsr" }, MinTime = DateTime.Minutes(6) },
+		},
+		FollowLeader = true,
+		AttackPaths = SovietAttackPaths,
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(1)),
 	},
 	ScrinAir = {
 		Delay = AdjustAirDelayForDifficulty(DateTime.Minutes(13)),
@@ -131,13 +159,13 @@ Squads = {
 	ScrinAirToAir = AirToAirSquad({ "stmr", "enrv", "torm" }, AdjustAirDelayForDifficulty(DateTime.Minutes(10))),
 	AirFleetKillers = {
 		ActiveCondition = function(squad)
-			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			return #scrinFleet > AirFleetKillersThreshold[Difficulty]
 		end,
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 30, Max = 30 }),
 		Compositions = function(squad)
 			local enervators = { "enrv" }
-			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			for i = 1, math.min(numFleetShips, MaxFleetKillers[Difficulty]) do
 				table.insert(enervators, "enrv")
 			end
@@ -164,7 +192,7 @@ Squads = {
 			local commandos = GetMissionPlayersActorsByTypes({ "mast", "rmbo" })
 			return #commandos > 0
 		end,
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 20 }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 5, Max = 15 }),
 		Compositions = { { Aircraft = { "yak", "yak" } } }
 	}
 }
@@ -192,6 +220,7 @@ WorldLoaded = function()
 	RemoveActorsBasedOnDifficultyTags()
 	InitUSSR()
 	InitScrin()
+	InitNod()
 
     ObjectiveProtectTemples = ScrinRebels.AddObjective("Protect the Nod Temples until gateways are operational.")
 
@@ -203,9 +232,13 @@ WorldLoaded = function()
         end
     end)
 
-	WestTemple.GrantCondition("is-objective")
-	MiddleTemple.GrantCondition("is-objective")
-	EastTemple.GrantCondition("is-objective")
+	Utils.Do({ WestTemple, MiddleTemple, EastTemple }, function(t)
+		t.GrantCondition("is-objective")
+		TempleDamageNotificationTicks[tostring(t)] = 0
+		Trigger.OnDamaged(t, function(self, attacker, damage)
+			TempleDamaged(self, attacker, damage)
+		end)
+	end)
 
     local initialAttackWaves = Utils.Shuffle({ SovietInitialAttack1, SovietInitialAttack2, SovietInitialAttack3, ScrinInitialAttack1, ScrinInitialAttack2, ScrinInitialAttack3 })
     local initialAttackDelay = 0
@@ -237,6 +270,35 @@ WorldLoaded = function()
 	MiddleToEastWormhole.RallyPoint = CPos.New(MiddleToEastWormhole.Location.X - 3, MiddleToEastWormhole.Location.Y + 2)
 	EastToMiddleWormhole.RallyPoint = CPos.New(EastToMiddleWormhole.Location.X, EastToMiddleWormhole.Location.Y + 3)
 
+	Trigger.AfterDelay(DateTime.Minutes(10), function()
+		local newScrinAttackPaths = {
+			{ ScrinWaypoint3.Location, ScrinWaypoint4.Location, MiddleGateway.Location },
+			{ ScrinWaypoint3.Location, ScrinWaypoint4.Location, ScrinWaypoint13.Location, MiddleGateway.Location },
+			{ ScrinWaypoint5.Location, ScrinWaypoint6.Location, ScrinWaypoint7.Location, WestGateway.Location },
+			{ ScrinWaypoint5.Location, ScrinWaypoint8.Location, WestGateway.Location },
+			{ ScrinWaypoint1.Location, ScrinWaypoint9.Location, MiddleGateway.Location },
+			{ ScrinWaypoint5.Location, ScrinWaypoint8.Location, ScrinWaypoint10.Location, WestGateway.Location },
+			{ ScrinWaypoint5.Location, ScrinWaypoint8.Location, ScrinWaypoint10.Location, ScrinWaypoint11.Location, WestGateway.Location },
+			{ ScrinWaypoint5.Location, ScrinWaypoint6.Location, ScrinWaypoint7.Location, ScrinWaypoint12.Location, WestGateway.Location },
+		}
+
+		local newSovietAttackPaths = {
+			{ SovietWaypoint1.Location, SovietWaypoint2.Location, EastGateway.Location },
+			{ SovietWaypoint4.Location, SovietWaypoint5.Location, MiddleGateway.Location },
+			{ SovietWaypoint6.Location, SovietWaypoint7.Location, EastGateway.Location },
+			{ SovietWaypoint1.Location, SovietWaypoint3.Location, SovietWaypoint8.Location, MiddleGateway.Location },
+			{ SovietWaypoint6.Location, SovietWaypoint7.Location, SovietWaypoint9.Location, EastGateway.Location },
+			{ SovietWaypoint6.Location, SovietWaypoint7.Location, SovietWaypoint9.Location, SovietWaypoint10.Location, EastGateway.Location },
+		}
+
+		for _, path in pairs(newScrinAttackPaths) do
+			table.insert(ScrinAttackPaths, path)
+		end
+		for _, path in pairs(newSovietAttackPaths) do
+			table.insert(SovietAttackPaths, path)
+		end
+	end)
+
     AfterWorldLoaded()
 end
 
@@ -251,6 +313,7 @@ OncePerSecondChecks = function()
 	if DateTime.GameTime > 1 and DateTime.GameTime % 25 == 0 then
 		Scrin.Resources = Scrin.ResourceCapacity - 500
         USSR.Resources = USSR.ResourceCapacity - 500
+		Nod.Resources = Nod.ResourceCapacity - 500
 
         UpdateGatewayStatus()
 
@@ -262,6 +325,15 @@ OncePerSecondChecks = function()
             if not ScrinRebels.IsObjectiveCompleted(ObjectiveProtectTemples) then
                 ScrinRebels.MarkFailedObjective(ObjectiveProtectTemples)
             end
+		end
+
+		if SharedTempleDamageNotificationTicks > 0 then
+			SharedTempleDamageNotificationTicks = SharedTempleDamageNotificationTicks - DateTime.Seconds(1)
+		end
+		for k, v in pairs(TempleDamageNotificationTicks) do
+			if v > 0 then
+				TempleDamageNotificationTicks[k] = v - DateTime.Seconds(1)
+			end
 		end
 	end
 end
@@ -284,6 +356,12 @@ InitScrin = function()
 	AutoReplaceHarvesters(Scrin)
 	AutoRebuildConyards(Scrin)
 	SetupUnitDefenders(Scrin)
+	SetupBuildingDefenders(Scrin)
+
+	local scrinProductionBuildings = Scrin.GetActorsByTypes({ "port", "wsph", "sfac", "grav" })
+	for _, b in pairs(scrinProductionBuildings) do
+		BuildDefenseOnCaptureAttempt(b, "ptur", true)
+	end
 
     InitScrinAttacks()
 end
@@ -299,8 +377,12 @@ InitScrinAttacks = function()
 	end)
 
 	if IsHardOrAbove() then
-		InitAirAttackSquad(Squads.AirFleetKillers, Scrin, MissionPlayers, { "pac", "deva" })
+		InitAirAttackSquad(Squads.AirFleetKillers, Scrin, MissionPlayers, { "pac", "deva", "mshp" })
 		InitAirAttackSquad(Squads.ScrinAirToAir, Scrin, MissionPlayers, { "Aircraft" }, "ArmorType")
+
+		if IsVeryHardOrAbove() then
+			InitAttackSquad(Squads.ScrinMeatWaves, Scrin)
+		end
 	end
 end
 
@@ -310,6 +392,12 @@ InitUSSR = function()
 	AutoReplaceHarvesters(USSR)
 	AutoRebuildConyards(USSR)
 	SetupUnitDefenders(USSR)
+	SetupBuildingDefenders(USSR)
+
+	local ussrProductionBuildings = USSR.GetActorsByTypes({ "fact", "weap", "barr", "afld" })
+	for _, b in pairs(ussrProductionBuildings) do
+		BuildDefenseOnCaptureAttempt(b, "ftur", true)
+	end
 
     InitUSSRAttacks()
 end
@@ -328,9 +416,18 @@ InitUSSRAttacks = function()
 		InitAirAttackSquad(Squads.TripodKillers, USSR, MissionPlayers, { "tpod", "rtpd" })
 
 		if IsVeryHardOrAbove() then
+			InitAttackSquad(Squads.SovietMeatWaves, USSR)
 			InitAirAttackSquad(Squads.SovietCommandoKillers, USSR, MissionPlayers, { "mast", "rmbo" })
 		end
 	end
+end
+
+InitNod = function()
+	AiCallForHelpResetTime[Nod.InternalName] = DateTime.Seconds(10)
+	AutoRepairAndRebuildBuildings(Nod)
+	AutoReplaceHarvesters(Nod)
+	AutoRebuildConyards(Nod)
+	SetupUnitDefenders(Nod)
 end
 
 UpdateGatewayStatus = function()
@@ -367,6 +464,19 @@ SpawnNextMaleficFleetWave = function()
 	end
 
 	Trigger.AfterDelay(MaleficFleetSpawnInterval[Difficulty], SpawnNextMaleficFleetWave)
+end
+
+TempleDamaged = function(temple, attacker, damage)
+	local templeKey = tostring(temple)
+	if SharedTempleDamageNotificationTicks > 0 or TempleDamageNotificationTicks[templeKey] > 0 or temple.IsDead or damage < 0 or IsMissionPlayer(attacker.Owner) then
+		return
+	end
+
+	Notification("A temple is under attack.")
+	MediaCA.PlaySound("s_templeatk.aud", 2)
+	Beacon.New(ScrinRebels, temple.CenterPosition)
+	SharedTempleDamageNotificationTicks = DateTime.Seconds(5)
+	TempleDamageNotificationTicks[templeKey] = DateTime.Seconds(30)
 end
 
 -- overridden in co-op version

@@ -607,7 +607,7 @@ DOME:
 	Inherits@VEILOFWARPOWER: ^VeilOfWarPower
 	Inherits@CLUSTERMINESPOWER: ^ClusterMinesPower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer1: ^ProductionOptimizer1
+	Inherits@OptimizedProductionRadar: ^OptimizedProductionRadar
 	Selectable:
 		Bounds: 2048, 2048
 	HitShape:
@@ -1018,7 +1018,7 @@ ATEK:
 	Inherits@FORCESHIELDPOWER: ^ForceShieldPower
 	Inherits@TEMPINCPOWER: ^TemporalIncursionPower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer2: ^ProductionOptimizer2
+	Inherits@OptimizedProductionTechCenter: ^OptimizedProductionTechCenter
 	Inherits@DevelopmentPolicyDiscount: ^DevelopmentPolicyDiscount
 	Selectable:
 		Bounds: 2048, 2048
@@ -1111,7 +1111,7 @@ ALHQ:
 	Inherits@CryostormPower: ^CryostormPower
 	Inherits@HeliosBombPower: ^HeliosBombPower
 	Inherits@BlackSkyStrikePower: ^BlackSkyStrikePower
-	Inherits@ProductionOptimizer2: ^ProductionOptimizer2
+	Inherits@OptimizedProductionAlliedHQ: ^OptimizedProductionAlliedHQ
 	Inherits@DevelopmentPolicyDiscount: ^DevelopmentPolicyDiscount
 	Selectable:
 		Bounds: 2048, 3072, 0, -512
@@ -1300,6 +1300,7 @@ FACT:
 	Inherits: ^Building
 	Inherits@BOTI: ^BotFallbackInsurance
 	Inherits@BLD: ^ProducesBuildings
+	Inherits@EconomyDamage: ^MobileConstructionYard
 	Selectable:
 		Bounds: 3072, 3072
 	Building:
@@ -1830,12 +1831,10 @@ POWR:
 		Amount: 100
 	ScalePowerWithHealth:
 	Sellable:
-		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !discpowerdrain
+		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !powerdrain
 	WithDeathAnimation:
 		DeathSequence: dead
 		UseDeathTypeSuffix: false
-	UpdatesBuildOrder:
-		Limit: 2
 	Encyclopedia:
 		Category: Allies/Buildings; Soviets/Buildings
 
@@ -1874,16 +1873,14 @@ APWR:
 	WithBuildingBib:
 	Power:
 		Amount: 200
-	Power@DiscPowerDrain:
+	Power@PowerDrain:
 		Amount: -400
 	ScalePowerWithHealth:
 	Sellable:
-		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !discpowerdrain
+		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !powerdrain
 	WithDeathAnimation:
 		DeathSequence: dead
 		UseDeathTypeSuffix: false
-	UpdatesBuildOrder:
-		Limit: 1
 	Encyclopedia:
 		Category: Allies/Buildings; Soviets/Buildings
 
@@ -1929,11 +1926,11 @@ NPWR:
 	WithBuildingBib:
 	Power:
 		Amount: 1000
-	Power@DiscPowerDrain:
+	Power@PowerDrain:
 		Amount: -2000
 	ScalePowerWithHealth:
 	Sellable:
-		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !discpowerdrain
+		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !powerdrain
 	WithDeathAnimation:
 		DeathSequence: dead
 		UseDeathTypeSuffix: false
@@ -2000,6 +1997,8 @@ TPWR:
 		DestroyedSounds: bpowdieb.aud
 	Power:
 		Amount: 300
+	Power@PowerDrain:
+		Amount: -600
 	-ScalePowerWithHealth:
 	ProximityExternalCondition@TeslaBoost:
 		Condition: charged
@@ -2008,8 +2007,6 @@ TPWR:
 		Type: TeslaBoost
 		Color: FFFF00AA
 		Range: 6c0
-	UpdatesBuildOrder:
-		Limit: 1
 	Encyclopedia:
 		Category: Soviets/Buildings
 	EncyclopediaExtras:
@@ -2022,7 +2019,7 @@ STEK:
 	Inherits@UPG: ^ProducesUpgrades
 	Inherits@FORCESHIELDPOWER: ^ForceShieldPower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer2: ^ProductionOptimizer2
+	Inherits@OptimizedProductionTechCenter: ^OptimizedProductionTechCenter
 	Selectable:
 		Bounds: 3072, 2048
 	HitShape:
@@ -2331,7 +2328,7 @@ TENT:
 
 FIX:
 	Inherits: ^Building
-	Inherits@ProductionOptimizer1: ^ProductionOptimizer1
+	Inherits@OptimizedProductionSD: ^OptimizedProductionSD
 	Buildable:
 		Queue: BuildingSQ, BuildingMQ
 		BuildPaletteOrder: 100
@@ -2361,6 +2358,7 @@ FIX:
 		Range: 4c0
 	Reservable:
 	RallyPoint:
+	PaidRearmHost:
 	RepairsUnits:
 		ValuePercentage: 0
 		HpPerStep: 1000
@@ -3240,12 +3238,10 @@ NUKE:
 		Amount: 100
 	ScalePowerWithHealth:
 	Sellable:
-		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !discpowerdrain
+		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !powerdrain
 	ProvidesPrerequisite@buildingname:
 	ProvidesPrerequisite@anypower:
 		Prerequisite: anypower
-	UpdatesBuildOrder:
-		Limit: 2
 	Encyclopedia:
 		Category: GDI/Buildings; Nod/Buildings
 
@@ -3291,14 +3287,12 @@ NUK2:
 	WithBuildingBib:
 	Power:
 		Amount: 200
-	Power@DiscPowerDrain:
+	Power@PowerDrain:
 		Amount: -400
 	ProvidesPrerequisite@buildingname:
 	ScalePowerWithHealth:
 	Sellable:
-		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !discpowerdrain
-	UpdatesBuildOrder:
-		Limit: 1
+		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !powerdrain
 	Encyclopedia:
 		Category: GDI/Buildings; Nod/Buildings
 
@@ -3307,6 +3301,7 @@ AFAC:
 	Inherits@SHAPE: ^3x2Shape
 	Inherits@BOTI: ^BotFallbackInsurance
 	Inherits@BLD: ^ProducesBuildings
+	Inherits@EconomyDamage: ^MobileConstructionYard
 	RenderSprites:
 		FactionImages:
 			nod: nodfact
@@ -3763,7 +3758,7 @@ HQ:
 	Inherits@@INFERNOBOMBPOWER: ^InfernoBombPower
 	Inherits@CASHHACKPOWER: ^CashHackPower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer1: ^ProductionOptimizer1
+	Inherits@OptimizedProductionRadar: ^OptimizedProductionRadar
 	Selectable:
 		Bounds: 2048, 2304
 	HitShape:
@@ -3910,7 +3905,7 @@ HQ:
 	TransformOnCondition@UPG:
 		IntoActor: hq.upg
 		SkipMakeAnims: false
-		RequiresCondition: unity-upgrade && !build-incomplete
+		RequiresCondition: unity-upgrade && !build-incomplete && !hacked
 	GrantChargingCondition@ArcBackupPower:
 		Condition: backup-power
 		RequiresCondition: arc-built
@@ -4137,7 +4132,7 @@ EYE:
 
 REP:
 	Inherits: ^BuildingTD
-	Inherits@ProductionOptimizer1: ^ProductionOptimizer1
+	Inherits@OptimizedProductionSD: ^OptimizedProductionSD
 	HitShape:
 		TargetableOffsets: 840,0,0, 598,-640,0, 598,640,0, -1060,0,0, -768,-640,0, -768,640,0
 		Type: Polygon
@@ -4174,6 +4169,7 @@ REP:
 		HasMinibib: true
 	Reservable:
 	RallyPoint:
+	PaidRearmHost:
 	RepairsUnits:
 		ValuePercentage: 0
 		HpPerStep: 1000
@@ -4573,7 +4569,7 @@ GTEK:
 	Inherits@FORCESHIELDPOWER: ^ForceShieldPower
 	Inherits@NANITEREPAIRPOWER: ^NaniteRepairPower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer2: ^ProductionOptimizer2
+	Inherits@OptimizedProductionTechCenter: ^OptimizedProductionTechCenter
 	Buildable:
 		Queue: BuildingSQ, BuildingMQ
 		BuildPaletteOrder: 150
@@ -4649,7 +4645,7 @@ TMPL:
 	Inherits@CLUSTERMISSILEPOWER: ^ClusterMissilePower
 	Inherits@FORCESHIELDPOWER: ^ForceShieldPower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer2: ^ProductionOptimizer2
+	Inherits@OptimizedProductionTechCenter: ^OptimizedProductionTechCenter
 	HitShape:
 		UseTargetableCellsOffsets: false
 		TargetableOffsets: 0,0,0, 0,-896,0, 0,896,0, 840,0,0, -706,0,0, -706,-768,0, -706,640,0
@@ -4781,7 +4777,7 @@ PRIS:
 		RequiresCondition: prism-stack == 3
 		Modifier: 250
 	FirepowerMultiplier@STACK-4:
-		RequiresCondition: prism-stack == 4
+		RequiresCondition: prism-stack >= 4
 		Modifier: 300
 	Armament:
 		Weapon: PrisLaser
@@ -6361,7 +6357,7 @@ IOK:
 	Tooltip:
 		Name: Idol of Kane
 	TooltipExtras:
-		Strengths: • Increases damage and movement speed of friendly infantry\n• Reduces damage and movement speed of enemy infantry\n• Provides vision
+		Strengths: • Increases movement speed of friendly ground units\n• Reduces movement speed of enemy ground units\n• Provides vision
 		Weaknesses: • Cannot attack
 		Attributes: • Special Ability: Rage Generator (enemy units within range go berserk)
 	Armor:
@@ -6395,8 +6391,13 @@ IOK:
 	SoundOnDamageTransition:
 		-DamagedSounds:
 		DestroyedSounds: kaboom15.aud
-	ProximityExternalCondition@IdolOfKaneBuff:
-		Condition: iokbuff
+	ProximityExternalCondition@IdolOfKaneBuff1:
+		Condition: iokbuff1
+		Range: 5c0
+		ValidRelationships: Ally
+		RequiresCondition: !initialized
+	ProximityExternalCondition@IdolOfKaneBuff2:
+		Condition: iokbuff2
 		Range: 5c0
 		ValidRelationships: Ally
 		RequiresCondition: initialized
@@ -6414,14 +6415,26 @@ IOK:
 		EndRadius: 5c0
 		Interval: 40
 		Duration: 30
-		ValidRelationships: Ally, Enemy, Neutral
+		ValidRelationships: Ally
 		AlwaysShowMaxRange: true
 		Visible: Always
 		MaxRadiusColor: 66666660
 		MaxRadiusFlashColor: 66666660
 		Color: 66666630
 		Width: 2
-		RequiresCondition: !rage-active && initialized
+		RequiresCondition: !rage-active
+	WithRadiatingCircle@Enemy:
+		EndRadius: 5c0
+		Interval: 40
+		Duration: 30
+		ValidRelationships: Enemy, Neutral
+		AlwaysShowMaxRange: true
+		Visible: Always
+		MaxRadiusColor: 66666660
+		MaxRadiusFlashColor: 66666660
+		Color: 66666630
+		Width: 2
+		RequiresCondition: !rage-active && enemies-nearby
 	WithRadiatingCircle@Rage:
 		EndRadius: 5c0
 		Interval: 5
@@ -6446,13 +6459,27 @@ IOK:
 		Instant: true
 		StartsFullyCharged: true
 		RequiresCondition: initialized
+	IssueOrderToBot:
+		RequiresCondition: initialized && !build-incomplete
+		OrderName: GrantTimedConditionOnDeploy
+		OrderTrigger: Periodically
+		Range: 5c0
+		ValidTargets: Cyborg, Vehicle, Ship, Infantry
+		InvalidTargets: ChaosImmune
+		OrderChance: 100
+		OrderInterval: 60
 	WithColoredOverlay@Rage:
 		RequiresCondition: rage-active
 		Color: FF000033
 	ReloadAmmoPoolCA@InitialRage:
-		Delay: 125
+		Delay: 200
 		SelectionBarColor: 770000
 	AmmoPool@InitialRage:
 		Ammo: 1
 		InitialAmmo: 0
 		AmmoCondition: initialized
+	GrantConditionOnEnemiesNearby@EnemiesNearby:
+		Condition: enemies-nearby
+		Range: 7c0
+		TargetTypes: Ground, Water, Air, AirSmall
+		TickInterval: 25

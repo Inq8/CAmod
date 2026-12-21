@@ -35,6 +35,8 @@ Player:
 	GrantConditionOnBotOwner@NavalAI:
 		Condition: enable-naval-ai
 		Bots: naval
+	ExternalBotOrdersManager:
+		RequiresCondition: enable-brutal-ai || enable-vhard-ai || enable-hard-ai || enable-normal-ai || enable-easy-ai || enable-naval-ai
 	SupportPowerBotModule:
 		RequiresCondition: enable-brutal-ai || enable-vhard-ai || enable-hard-ai || enable-normal-ai || enable-easy-ai || enable-naval-ai
 		Decisions:
@@ -796,10 +798,16 @@ Player:
 				FineScanRadius: 2
 				Consideration@3:
 					Against: Enemy
-					Types: Vehicle, Infantry
+					Types: Vehicle, Infantry, Air
 					Attractiveness: 1
 					TargetMetric: Value
-					CheckRadius: 3c0
+					CheckRadius: 4c0
+				Consideration@2:
+					Against: Ally
+					Types: Vehicle, Infantry, Air
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 4c0
 			suppressionsiphonpower:
 				OrderName: suppressionsiphon
 				MinimumAttractiveness: 3000
@@ -809,7 +817,13 @@ Player:
 					Types: Vehicle, Infantry
 					Attractiveness: 2
 					TargetMetric: Value
-					CheckRadius: 3c0
+					CheckRadius: 4c0
+				Consideration@2:
+					Against: Ally
+					Types: Vehicle, Infantry, Air
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 4c0
 			riftpower:
 				OrderName: rift
 				MinimumAttractiveness: 3000
@@ -835,6 +849,10 @@ Player:
 		CapturableActorTypes: fact,afac,sfac,barr,tent,hand,pyle,port,weap,airs,weap.td,wsph,atek,stek,gtek,tmpl,scrt,dome,hq,hq.upg,nerv,mslo,mslo.nod,weat,eye,rfgn,iron,pdox,sgen,mani,oilb,oilb.husk,bio,bio.husk,miss,miss.husk,hosp,hosp.husk,fcom,fcom.husk,oilr,oilr.husk,macs,macs.husk
 		CheckCaptureTargetsForVisibility: false
 		MaximumCaptureTargetOptions: 15
+	InfiltrationManagerBotModule:
+		RequiresCondition: enable-brutal-ai || enable-vhard-ai || enable-hard-ai || enable-normal-ai || enable-easy-ai || enable-naval-ai
+		InfiltratingActorTypes: spy, thf, sab
+		CheckTargetsForVisibility: false
 	BridgeRepairBotModule:
 		RequiresCondition: enable-brutal-ai || enable-vhard-ai || enable-hard-ai || enable-normal-ai || enable-easy-ai
 		RepairActorTypes: e6, n6, s6
@@ -1072,6 +1090,7 @@ Player:
 			hazmat.upgrade: 1
 			hazmatsoviet.upgrade: 1
 			howi.upgrade: 1
+			decoy.upgrade: 1
 			microwave.upgrade: 1
 			blacknapalm.upgrade: 1
 			quantum.upgrade: 1
@@ -1096,6 +1115,7 @@ Player:
 			gattling.upgrade: 1
 			charv.upgrade: 1
 			pcan.upgrade: 1
+			optics.upgrade: 1
 			airborne.upgrade: 1
 			cryw.upgrade: 1
 			apb.upgrade: 1
@@ -1108,7 +1128,10 @@ Player:
 			flakarmor.upgrade: 1
 			carapace.upgrade: 1
 			advart.upgrade: 1
+			blink.upgrade: 1
+			hyper.upgrade: 1
 			shrw.upgrade: 1
+			bshw.upgrade: 1
 			loyalist.allegiance: 1
 			rebel.allegiance: 1
 			malefic.allegiance: 1
@@ -1343,6 +1366,7 @@ Player:
 			hazmat.upgrade: 1
 			hazmatsoviet.upgrade: 1
 			howi.upgrade: 1
+			decoy.upgrade: 1
 			microwave.upgrade: 1
 			blacknapalm.upgrade: 1
 			quantum.upgrade: 1
@@ -1367,6 +1391,7 @@ Player:
 			gattling.upgrade: 1
 			charv.upgrade: 1
 			pcan.upgrade: 1
+			optics.upgrade: 1
 			airborne.upgrade: 1
 			cryw.upgrade: 1
 			apb.upgrade: 1
@@ -1379,7 +1404,10 @@ Player:
 			flakarmor.upgrade: 1
 			carapace.upgrade: 1
 			advart.upgrade: 1
+			blink.upgrade: 1
+			hyper.upgrade: 1
 			shrw.upgrade: 1
+			bshw.upgrade: 1
 			loyalist.allegiance: 1
 			rebel.allegiance: 1
 			malefic.allegiance: 1
@@ -1613,6 +1641,7 @@ Player:
 			hazmat.upgrade: 1
 			hazmatsoviet.upgrade: 1
 			howi.upgrade: 1
+			decoy.upgrade: 1
 			microwave.upgrade: 1
 			blacknapalm.upgrade: 1
 			quantum.upgrade: 1
@@ -1637,6 +1666,7 @@ Player:
 			gattling.upgrade: 1
 			charv.upgrade: 1
 			pcan.upgrade: 1
+			optics.upgrade: 1
 			airborne.upgrade: 1
 			cryw.upgrade: 1
 			apb.upgrade: 1
@@ -1649,7 +1679,10 @@ Player:
 			flakarmor.upgrade: 1
 			carapace.upgrade: 1
 			advart.upgrade: 1
+			blink.upgrade: 1
+			hyper.upgrade: 1
 			shrw.upgrade: 1
+			bshw.upgrade: 1
 			loyalist.allegiance: 1
 			rebel.allegiance: 1
 			malefic.allegiance: 1
@@ -1883,6 +1916,7 @@ Player:
 			hazmat.upgrade: 1
 			hazmatsoviet.upgrade: 1
 			howi.upgrade: 1
+			decoy.upgrade: 1
 			microwave.upgrade: 1
 			blacknapalm.upgrade: 1
 			quantum.upgrade: 1
@@ -1907,6 +1941,7 @@ Player:
 			gattling.upgrade: 1
 			charv.upgrade: 1
 			pcan.upgrade: 1
+			optics.upgrade: 1
 			airborne.upgrade: 1
 			cryw.upgrade: 1
 			apb.upgrade: 1
@@ -1919,7 +1954,10 @@ Player:
 			flakarmor.upgrade: 1
 			carapace.upgrade: 1
 			advart.upgrade: 1
+			blink.upgrade: 1
+			hyper.upgrade: 1
 			shrw.upgrade: 1
+			bshw.upgrade: 1
 			loyalist.allegiance: 1
 			rebel.allegiance: 1
 			malefic.allegiance: 1
@@ -2117,6 +2155,7 @@ Player:
 			hazmat.upgrade: 1
 			hazmatsoviet.upgrade: 1
 			howi.upgrade: 1
+			decoy.upgrade: 1
 			microwave.upgrade: 1
 			blacknapalm.upgrade: 1
 			quantum.upgrade: 1
@@ -2141,6 +2180,7 @@ Player:
 			gattling.upgrade: 1
 			charv.upgrade: 1
 			pcan.upgrade: 1
+			optics.upgrade: 1
 			airborne.upgrade: 1
 			cryw.upgrade: 1
 			apb.upgrade: 1
@@ -2153,7 +2193,10 @@ Player:
 			flakarmor.upgrade: 1
 			carapace.upgrade: 1
 			advart.upgrade: 1
+			blink.upgrade: 1
+			hyper.upgrade: 1
 			shrw.upgrade: 1
+			bshw.upgrade: 1
 			loyalist.allegiance: 1
 			rebel.allegiance: 1
 			malefic.allegiance: 1
@@ -2188,7 +2231,7 @@ Player:
 		SquadValueMinLateBonus: 5000
 		SquadValueMaxLateBonus: 13000
 		AirUnitsTypes: heli, harr, pmak, beag, hind, yak, mig, suk, suk.upg, kiro, orca, a10, a10.sw, a10.gau, orcb, auro, jack, apch, venm, rah, scrn, stmr, torm, enrv, mshp, phan, kamv, shde, vert, mcor
-		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
+		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, spy, thf, sab, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
 		NavalUnitsTypes: ss,msub,dd,ca,lst,pt,dd2,pt2,ss2,isub,sb,seas
 		NavalProductionTypes: syrd, spen, syrd.gdi, spen.nod
 		HarasserTypes: 1tnk, rtnk, bike, gdrn, gdrn.tow, hmmv.tow, stnk.nod, hstk, spec, lace, seek, pbul, n2, e2, ivan, n4, n5, e4
@@ -2257,6 +2300,9 @@ Player:
 			bori: 2250
 			u3.squad: 3750
 			gtnk.squad: 3750
+			spy: 10500
+			sab: 15000
+			thf: 15000
 		UnitLimits:
 			e2: 5
 			n2: 8
@@ -2284,6 +2330,9 @@ Player:
 			e6: 1
 			n6: 1
 			s6: 1
+			spy: 1
+			thf: 1
+			sab: 1
 			u3.squad: 2
 			seal: 5
 			mech: 3
@@ -2320,7 +2369,7 @@ Player:
 		SquadValueMinLateBonus: 4000
 		SquadValueMaxLateBonus: 10000
 		AirUnitsTypes: heli, harr, pmak, beag, hind, yak, mig, suk, suk.upg, kiro, orca, a10, a10.sw, a10.gau, orcb, auro, jack, apch, venm, rah, scrn, stmr, torm, enrv, mshp, phan, kamv, shde, vert, mcor
-		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
+		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, spy, thf, sab, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
 		NavalUnitsTypes: ss,msub,dd,ca,lst,pt,dd2,pt2,ss2,isub,sb,seas
 		NavalProductionTypes: syrd, spen, syrd.gdi, spen.nod
 		HarasserTypes: 1tnk, rtnk, bike, gdrn, gdrn.tow, hmmv.tow, stnk.nod, hstk, spec, lace, seek, pbul, n2, e2, ivan, n4, n5, e4
@@ -2389,6 +2438,9 @@ Player:
 			bori: 3000
 			u3.squad: 4500
 			gtnk.squad: 4500
+			spy: 10500
+			sab: 15000
+			thf: 15000
 		UnitLimits:
 			e2: 5
 			n2: 8
@@ -2416,6 +2468,9 @@ Player:
 			e6: 1
 			n6: 1
 			s6: 1
+			spy: 1
+			thf: 1
+			sab: 1
 			u3.squad: 2
 			seal: 5
 			mech: 3
@@ -2452,7 +2507,7 @@ Player:
 		SquadValueMinLateBonus: 2000
 		SquadValueMaxLateBonus: 7000
 		AirUnitsTypes: heli, harr, pmak, beag, hind, yak, mig, suk, suk.upg, kiro, orca, a10, a10.sw, a10.gau, orcb, auro, jack, apch, venm, rah, scrn, stmr, torm, enrv, mshp, phan, kamv, shde, vert, mcor
-		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
+		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, spy, thf, sab, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
 		NavalUnitsTypes: ss,msub,dd,ca,lst,pt,pt2,ss2,dd2,isub,sb,seas
 		HarasserTypes: 1tnk, rtnk, bike, gdrn, gdrn.tow, hmmv.tow, stnk.nod, hstk, spec, lace, seek, pbul, n2, e2, ivan, n4, n5, e4
 		ConstructionYardTypes: fact,afac,sfac
@@ -2485,6 +2540,9 @@ Player:
 			bori: 3750
 			u3.squad: 4500
 			gtnk.squad: 4500
+			spy: 10500
+			sab: 15000
+			thf: 15000
 		UnitLimits:
 			e2: 5
 			n2: 8
@@ -2509,6 +2567,9 @@ Player:
 			e6: 1
 			n6: 1
 			s6: 1
+			spy: 1
+			thf: 1
+			sab: 1
 			u3.squad: 2
 			seal: 5
 			mech: 3
@@ -2545,7 +2606,7 @@ Player:
 		SquadValueMaxLateBonus: 4000
 		MinimumAttackForceDelay: 25
 		AirUnitsTypes: heli, harr, pmak, beag, hind, yak, mig, suk, suk.upg, kiro, orca, a10, a10.sw, a10.gau, orcb, auro, jack, apch, venm, rah, scrn, stmr, torm, enrv, mshp, phan, kamv, shde, vert, mcor
-		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
+		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, spy, thf, sab, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
 		NavalUnitsTypes: ss,msub,dd,ca,lst,pt,pt2,ss2,dd2,isub,sb,seas
 		ConstructionYardTypes: fact,afac,sfac
 		StaticAntiAirTypes: agun, sam, nsam, cram, shar
@@ -2578,6 +2639,9 @@ Player:
 			bori: 4500
 			u3.squad: 4500
 			gtnk.squad: 4500
+			spy: 10500
+			sab: 15000
+			thf: 15000
 		UnitLimits:
 			e2: 5
 			n2: 8
@@ -2602,6 +2666,9 @@ Player:
 			e6: 1
 			n6: 1
 			s6: 1
+			spy: 1
+			thf: 1
+			sab: 1
 			u3.squad: 2
 			seal: 5
 			mech: 3
@@ -2638,7 +2705,7 @@ Player:
 		SquadValueMinLateBonus: 0
 		SquadValueMaxLateBonus: 0
 		AirUnitsTypes: heli, harr, pmak, beag, hind, yak, mig, suk, suk.upg, kiro, orca, a10, a10.sw, a10.gau, orcb, auro, jack, apch, venm, rah, scrn, stmr, torm, enrv, mshp, phan, kamv, shde, vert, mcor
-		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
+		ExcludeFromSquadsTypes: harv, harv.td, harv.td.upg, harv.scrin, harv.chrono, mcv, amcv, smcv, dog, e6, n6, s6, spy, thf, sab, badr, badr.bomber, badr.cbomber, badr.nbomber, badr.mbomber, b2b, p51, tran.paradrop, halo.paradrop, nhaw.paradrop, u2, smig, a10.bomber, c17, c17.cargo, c17.clustermines, c17.xo, galx, uav, ocar.reinforce, ocar.xo, ocar.pod, horn, yf23.bomber, pod, pod2, pod3, buzz, buzz.ai, mspk
 		NavalUnitsTypes: ss,msub,dd,ca,lst,pt,pt2,dd2,ss2,isub,sb,seas
 		ConstructionYardTypes: fact,afac,sfac
 		StaticAntiAirTypes: agun, sam, nsam, cram, shar
@@ -2651,6 +2718,10 @@ Player:
 		RequiresCondition: enable-naval-ai
 		MaxAircraft: 4
 		UseCompositions: false
+		UnitLimits:
+			spy: 1
+			thf: 1
+			sab: 1
 		UnitIntervals:
 			mshp: 7500
 			harv: 2250
@@ -2660,6 +2731,9 @@ Player:
 			harv.chrono: 2250
 			u3.squad: 4500
 			gtnk.squad: 4500
+			spy: 10500
+			sab: 15000
+			thf: 15000
 		UnitsToBuild:
 			e1: 65
 			e2: 25
@@ -2676,6 +2750,9 @@ Player:
 			s3: 40
 			s4: 15
 			s6: 5
+			spy: 5
+			thf: 5
+			sab: 5
 			u3.squad: 40
 			rmbc: 15
 			enli: 10
@@ -2747,6 +2824,9 @@ World:
 				e6: 5
 				n6: 5
 				s6: 5
+				spy: 5
+				thf: 5
+				sab: 5
 				s4: 15
 				mrdr: 15
 				medi: 3
@@ -2808,6 +2888,7 @@ World:
 				trpc: 10
 				gunw: 20
 				shrw: 20
+				bshw: 20
 				bggy: 30
 				rbug: 30
 				arty: 20

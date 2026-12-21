@@ -89,6 +89,7 @@ WorldLoaded = function()
 
 	ObjectiveClearPath = USSR.AddObjective("Clear one of the two paths for reinforcements.")
 	ObjectiveCapturePrison = USSR.AddObjective("Capture Allied prison to free Yuri.")
+	Prison.GrantCondition("is-objective")
 
 	Trigger.AfterDelay(1, function()
 		local topPathUnits = Map.ActorsInBox(TopPathTopLeft.CenterPosition, TopPathBottomRight.CenterPosition, function(a)
@@ -168,6 +169,7 @@ WorldLoaded = function()
 		Actor.Create("ai.superweapons.enabled", true, { Owner = Greece })
 	end)
 
+	SetupChurchMoneyCrates()
 	AfterWorldLoaded()
 end
 
@@ -212,7 +214,7 @@ OncePerFiveSecondChecks = function()
 			if IsHardOrAbove() then
 				Squads.Main.InitTimeAdjustment = -DateTime.Minutes(7)
 			elseif Difficulty == "normal" then
-				Squads.Main.InitTimeAdjustment =-DateTime.Minutes(4)
+				Squads.Main.InitTimeAdjustment = -DateTime.Minutes(4)
 			else
 				Squads.Main.InitTimeAdjustment = -DateTime.Minutes(1)
 			end

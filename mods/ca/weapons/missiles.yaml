@@ -548,15 +548,14 @@ WidowAA:
 MammothTusk:
 	Inherits: ^AntiGroundMissile
 	ReloadDelay: 70
-	Range: 6c512
+	Range: 5c256
 	Burst: 2
-	ValidTargets: Air, AirSmall, Infantry
+	ValidTargets: Infantry
 	Projectile: MissileCA
 		Speed: 230
 		HorizontalRateOfTurn: 60
-		RangeLimit: 9c614
+		RangeLimit: 7c256
 	Warhead@1Dam: SpreadDamage
-		ValidTargets: Ground, Water, Air
 		Spread: 256
 		Versus:
 			None: 100
@@ -564,6 +563,19 @@ MammothTusk:
 			Heavy: 50
 			Aircraft: 50
 		DamageTypes: Prone50Percent, TriggerProne, SmallExplosionDeath, FlakVestMitigated
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: kaboom15.aud
+		ValidTargets: Ground, Trees
+
+MammothTuskAA:
+	Inherits: MammothTusk
+	Range: 6c512
+	ValidTargets: Air, AirSmall
+	Projectile: MissileCA
+		RangeLimit: 9c512
+		Speed: 298
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Air
 	Warhead@smallDamage: SpreadDamage
 		Damage: 2000
 		Spread: 128
@@ -571,21 +583,57 @@ MammothTusk:
 		ValidTargets: AirSmall
 		ValidRelationships: Enemy, Neutral
 		DamageTypes: Prone50Percent, TriggerProne, SmallExplosionDeath, FlakVestMitigated
-	Warhead@3Eff: CreateEffect
-		ImpactSounds: kaboom15.aud
-		ValidTargets: Ground, Trees
 	Warhead@5EffAir: CreateEffect
 		Explosions: med_explosion_air
 		ImpactSounds: kaboom25.aud
 		ValidTargets: Air, AirSmall
 
-MammothTusk.Drone:
+MammothDroneTusk:
 	Inherits: MammothTusk
 	Warhead@1Dam: SpreadDamage
 		Damage: 3750
 
-ApocalypseTusk:
+MammothDroneTuskAA:
+	Inherits: MammothTuskAA
+	Warhead@1Dam: SpreadDamage
+		Damage: 3750
+	Warhead@smallDamage: SpreadDamage
+		Damage: 1520
+
+IonMammothTusk:
 	Inherits: MammothTusk
+	Range: 5c512
+	Projectile: MissileCA
+		RangeLimit: 7c512
+
+TitanTusk:
+	Inherits: MammothTusk
+	Burst: 1
+	Report: samshot1.aud
+	Projectile: MissileCA
+		Image: MISSILE
+	Warhead@1Dam: SpreadDamage
+		Damage: 10000
+
+TitanTuskAA:
+	Inherits: MammothTuskAA
+	Burst: 1
+	Report: samshot1.aud
+	Projectile: MissileCA
+		Image: MISSILE
+	Warhead@1Dam: SpreadDamage
+		Damage: 10000
+	Warhead@smallDamage: SpreadDamage
+		Damage: 4000
+
+RailgunTitanTusk:
+	Inherits: TitanTusk
+	Range: 5c768
+	Projectile: MissileCA
+		RangeLimit: 7c768
+
+ApocalypseTusk:
+	Inherits: MammothTuskAA
 	Report: vapoat2a.aud, vapoat2b.aud, vapoat2c.aud
 	ValidTargets: Air, AirSmall
 	ReloadDelay: 60
@@ -598,23 +646,6 @@ ApocalypseTusk:
 		Damage: 4000
 	Warhead@smallDamage: SpreadDamage
 		Damage: 4000
-
-TitanTusk:
-	Inherits: MammothTusk
-	Burst: 1
-	Report: samshot1.aud
-	Projectile: MissileCA
-		Image: MISSILE
-		RangeLimit: 10c614
-	Warhead@1Dam: SpreadDamage
-		Damage: 10000
-	Warhead@smallDamage: SpreadDamage
-		Damage: 4000
-
-TitanTusk.Gyro:
-	Inherits: TitanTusk
-	ReloadDelay: 38
-	Range: 4c901
 
 APCTusk:
 	Inherits: MammothTusk
@@ -851,7 +882,7 @@ TOW:
 	Range: 5c0
 	ValidTargets: Vehicle, Ship, Structure
 	Report: tow1.aud, tow2.aud
-	ReloadDelay: 200
+	ReloadDelay: 140
 	Projectile: MissileCA
 		Speed: 180
 		Inaccuracy: 0
@@ -865,7 +896,7 @@ TOW:
 		MinimumLaunchAngle: 0
 		MaximumLaunchAngle: 48
 	Warhead@1Dam: SpreadDamage
-		Damage: 12500
+		Damage: 8750
 		Versus:
 			Wood: 40
 			Concrete: 30
@@ -1167,7 +1198,7 @@ THWeapon:
 KatyushaRockets:
 	Inherits: ^AntiGroundMissile
 	ReloadDelay: 180
-	Range: 8c768
+	Range: 9c512
 	MinRange: 3c0
 	Report: katyrocket1.aud, katyrocket2.aud, katyrocket3.aud
 	Burst: 3
@@ -1355,7 +1386,6 @@ HonestJohnTargeting:
 
 BikeRockets:
 	Inherits: Dragon
-	Range: 5c0
 	Report: bazook1.aud
 	Burst: 2
 	BurstDelays: 5
@@ -1442,6 +1472,27 @@ BikeRocketsAA.TibCore:
 		Spread: 0c511
 		Color: 00ff00
 		ValidTargets: Air, AirSmall
+
+BikeRockets.Decoy:
+	Inherits: BikeRockets
+	-Warhead@1Dam:
+	-Warhead@2Smu:
+
+BikeRocketsAA.Decoy:
+	Inherits: BikeRocketsAA
+	-Warhead@1Dam:
+	-Warhead@smallDamage:
+
+BikeRockets.TibCore.Decoy:
+	Inherits: BikeRockets.TibCore
+	-Warhead@1Dam:
+	-Warhead@antiHeavySplash:
+	-Warhead@2Smu:
+
+BikeRocketsAA.TibCore.Decoy:
+	Inherits: BikeRocketsAA.TibCore
+	-Warhead@1Dam:
+	-Warhead@smallDamage:
 
 SBRockets:
 	Inherits: BikeRockets
@@ -1705,6 +1756,7 @@ IFVRocketsAAE.TibCore:
 StnkMissile:
 	Inherits: ^AntiGroundMissile
 	ReloadDelay: 70
+	Range: 6c0
 	Report: rocket1.aud
 	Burst: 2
 	BurstDelays: 4
@@ -1762,7 +1814,6 @@ StnkMissile.TibCore:
 	ReloadDelay: 75
 	Burst: 4
 	BurstDelays: 4, 7, 4
-	Range: 6c0
 	Projectile: MissileCA
 		Speed: 266
 		Image: tibcoremsl
@@ -2057,8 +2108,13 @@ ScrinTorp.UPG:
 	Projectile: MissileCA
 		Image: scrintorpred
 		Palette: caneon
-		TrailImage: smokey
-		TrailPalette: scrinplasma
+		TrailImage: atmzbolttrail
+		TrailPalette: scrin
+		TrailSpacing: 192
+		ContrailLength: 3
+		ContrailStartWidth: 0c64
+		ContrailStartColor: ff0000
+		ContrailStartColorAlpha: 128
 	Warhead@Flash: FlashTarget
 		Color: ff4444
 
@@ -2091,8 +2147,13 @@ ScrinTorpAA.UPG:
 	Projectile: MissileCA
 		Image: scrintorpred
 		Palette: caneon
-		TrailImage: smokey
-		TrailPalette: scrinplasma
+		TrailImage: atmzbolttrail
+		TrailPalette: scrin
+		TrailSpacing: 192
+		ContrailLength: 3
+		ContrailStartWidth: 0c64
+		ContrailStartColor: ff0000
+		ContrailStartColorAlpha: 128
 	Warhead@Flash: FlashTarget
 		Color: 7766ff
 
@@ -2419,7 +2480,7 @@ RocketShells:
 	-Projectile:
 	Report: rocketshell1.aud, rocketshell2.aud, rocketshell3.aud
 	Projectile: MissileCA
-		Speed: 255
+		Speed: 341
 		Blockable: false
 		Image: 120MM
 		TrailImage: smokey
@@ -2441,6 +2502,7 @@ RocketShells:
 		CruiseAltitude: 2c0
 		Inaccuracy: 128
 		AllowSnapping: true
+		RangeLimit: 11c0
 
 CyborgReaperMissiles:
 	Inherits: ^AntiGroundMissile

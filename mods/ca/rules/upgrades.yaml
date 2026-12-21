@@ -364,7 +364,7 @@ avenger.upgrade:
 		IconPalette: chrome
 		Description: Replaces Warthog's incendiary bombs with GAU-8 Avenger rotary cannon and Hydra rockets.\n\nUpgrades: Warthog
 	TooltipExtras:
-		Strengths: + Increased damage\n+ Increased range
+		Strengths: + Increased damage\n+ Increased range\n+ Damage vs infantry scales with target max health
 		Weaknesses: – Requires two passes
 	Valued:
 		Cost: 1000
@@ -877,7 +877,8 @@ decoy.upgrade:
 	Buildable:
 		BuildPaletteOrder: 20
 		Prerequisites: ~player.nod, anyradar, ~techlevel.medium
-		Description: Grant Buggies the ability to project a pair of decoy Flame Tanks. Decoys provide small area of vision for a short time after being killed.\n\nUpgrades: Buggy\nUpgrades: Raider Buggy
+		Description: Grant Buggies the ability to project a pair of decoy Recon Bikes. Decoys provide small area of vision for a short time after being killed.\n\nUpgrades: Buggy\nUpgrades: Raider Buggy
+		IconPalette: chrometd
 	TooltipExtras:
 		Strengths: + Decoy projection ability
 	Valued:
@@ -915,7 +916,7 @@ tibcore.upgrade:
 		Description: Upgrade to Tiberium Core missiles.\n\nUpgrades: Recon Bike\nUpgrades: Stealth Tank\nUpgrades: Cyborg Rocket Soldier\nUpgrades: Rocket Soldier
 		IconPalette: chrometd
 	TooltipExtras:
-		Strengths: + Increased range\n+ Increased damage\n+ Increased projectile speed
+		Strengths: + Increased damage\n+ Increased projectile speed
 	Valued:
 		Cost: 1000
 	RenderSprites:
@@ -1070,8 +1071,8 @@ rbug.upgrade:
 		Prerequisites: ~player.nod, covenant.level2, ~zeal.covenant, ~techlevel.high
 		Description: Replaces: Buggy
 	TooltipExtras:
-		Strengths: + Heavy armor\n+ Increased damage\n+ Increased range
-		Weaknesses: – Increased cost\n– Reduced speed
+		Strengths: + Increased damage\n+ Increased range\n+ Increased speed\n+ Increased vision
+		Weaknesses: – Increased cost
 	Valued:
 		Cost: 750
 	RenderSprites:
@@ -1105,7 +1106,7 @@ covenant.upgrade2:
 		BuildPaletteOrder: 40
 		Prerequisites: ~player.nod, anycovenant, tmpp, covenant.level3, ~!wrath.covenant, ~!unity.covenant, ~!zeal.covenant, ~techlevel.high
 		IconPalette: chrometd
-		Description: Upgrade depends on chosen covenant.\n\n• Wrath: Cyborg Firepower\n• Unity: Augmented Fabrication\n• Zeal: Cyborg Speed
+		Description: Upgrade depends on chosen covenant.\n\n• Wrath: Cyborg Firepower\n• Unity: Reclaimed Fabrication\n• Zeal: Cyborg Speed
 	Valued:
 		Cost: 1000
 	RenderSprites:
@@ -1144,7 +1145,7 @@ cyborgprod.upgrade:
 		IconPalette: chrometd
 		Description: Leverage CABAL AI to reclaim components from lost cyborgs to replacements.
 	TooltipExtras:
-		Strengths: + 15% of lost cyborgs value is reclaimed to create new Cyborgs from Temple Prime
+		Strengths: + 15% of lost cyborgs value is reclaimed to create new Cyborgs from Temple Prime\n+ Custodian doubles reclamation value within its radius
 	Valued:
 		Cost: 1000
 	RenderSprites:
@@ -1467,7 +1468,7 @@ impmuta.upgrade:
 		Prerequisites: playerxp.level2, ~player.yuri, ~infantry.doctrine, ~techlevel.medium
 		Description: Enhances Genetic Mutation Bomb and Brutes.\n\nUpgrades: Genetic Mutation Bomb\nUpgrades: Brute
 	TooltipExtras:
-		Strengths: + Increased area of effect (Mutation Bomb)\n+ Increased maximum number of targets (Mutation Bomb)\n+ Increased movement speed (Brute)
+		Strengths: + Increased area of effect (Mutation Bomb)\n+ Increased maximum number of targets (Mutation Bomb)\n+ Increased movement speed (Brute)\n+ Berserk when near-death (Brute)
 	Valued:
 		Cost: 750
 	RenderSprites:
@@ -1647,7 +1648,7 @@ economy.policy:
 	Buildable:
 		BuildPaletteOrder: 1
 		Prerequisites: ~player.allies, influence.level1, !economy.policy, !defense.policy, !development.policy, ~techlevel.medium
-		Description: Pursue economic policy.\n\n• Level 1: -15% cost of Refineries, Harvesters & MCVs\n• Level 2: -20% cost of Refineries, Harvesters & MCVs, +20% MCV movement speed\n• Level 3: -25% cost of Refineries, Harvesters & MCVs, Free Chrono Miner upgrade, +50% Ore Purifier income
+		Description: Pursue economic policy.\n\n• Level 1: -15% cost of Refineries, Harvesters & MCVs\n• Level 2: -20% cost of Refineries, Harvesters & MCVs, +20% MCV movement speed, +20% Oil Derrick income\n• Level 3: -25% cost of Refineries, Harvesters & MCVs, Free Chrono Miner upgrade, +50% Ore Purifier income
 	TooltipExtras:
 		Attributes: (!) Only ONE Policy may be chosen.(!) Cost reductions do not stack
 	Valued:
@@ -1687,7 +1688,7 @@ development.policy:
 	Buildable:
 		BuildPaletteOrder: 1
 		Prerequisites: ~player.allies, influence.level1, !economy.policy, !defense.policy, !development.policy, ~techlevel.medium
-		Description: Pursue development policy.\n\n• Level 1: +20% unit experience gain\n• Level 2: +40% unit experience gain, 15% discount on Tech Center, HQ & all upgrades\n• Level 3: +60% unit experience gain, rank 3 units gain additional health & damage
+		Description: Pursue development policy.\n\n• Level 1: +20% unit experience gain\n• Level 2: +40% unit experience gain, 20% discount on Tech Center, HQ & all upgrades\n• Level 3: +60% unit experience gain, rank 3 units gain additional health & damage
 	TooltipExtras:
 		Attributes: (!) Only ONE Policy may be chosen.(!) XP bonuses do not stack
 	Valued:
@@ -2105,7 +2106,7 @@ shrw.upgrade:
 		Name: Research: Shard Walker
 	Buildable:
 		BuildPaletteOrder: 20
-		Prerequisites: ~player.scrin, anyradar, ~techlevel.medium
+		Prerequisites: ~player.scrin, ~!player.reaper, anyradar, ~techlevel.medium
 		Description: Allows production of Shard Walkers, a heavier and more powerful variant of the Gun Walker.\n\nReplaces: Gun Walker
 		IconPalette: chromes
 	TooltipExtras:
@@ -2117,6 +2118,25 @@ shrw.upgrade:
 		Image: shrw.upgrade
 	WithProductionIconOverlay:
 		Prerequisites: shrw.upgrade
+
+bshw.upgrade:
+	Inherits: ^ScrinUpgrade
+	Tooltip:
+		Name: Research: Shard Walker (Blue Shards)
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: ~player.reaper, anyradar, ~techlevel.medium
+		Description: Allows production of Shard Walkers, a heavier and more powerful variant of the Gun Walker.\n\nReplaces: Gun Walker
+		IconPalette: chromes
+	TooltipExtras:
+		Strengths: + Increased durability\n+ Increased damage
+		Weaknesses: – Slower movement\n– Slower projectiles– Increased cost
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: bshw.upgrade
+	WithProductionIconOverlay:
+		Prerequisites: bshw.upgrade
 
 advart.upgrade:
 	Inherits: ^ScrinUpgrade

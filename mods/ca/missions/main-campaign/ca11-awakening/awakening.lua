@@ -183,6 +183,8 @@ WorldLoaded = function()
 	CyborgWaves = 0
 	Camera.Position = PlayerStart.CenterPosition
 
+	TemplePrime.GrantCondition("is-objective")
+
 	InitObjectives(Nod)
 	AdjustPlayerStartingCashForDifficulty()
 	InitUSSR()
@@ -210,6 +212,7 @@ WorldLoaded = function()
 	CyborgFactory3.RallyPoint = CyborgRally1.Location
 	CyborgFactory4.RallyPoint = CyborgRally2.Location
 
+	SetupChurchMoneyCrates()
 	AfterWorldLoaded()
 end
 

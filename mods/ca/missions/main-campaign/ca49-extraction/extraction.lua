@@ -41,9 +41,9 @@ SuperweaponsEnabledTime = {
 
 AirFleetKillersThreshold = {
 	normal = 6,
-	hard = 4,
-	vhard = 3,
-	brutal = 2
+	hard = 5,
+	vhard = 4,
+	brutal = 3
 }
 
 MaxFleetKillers = {
@@ -68,17 +68,17 @@ SovietAttackPaths = {
 
 Squads = {
 	ScrinMain = {
-		InitTimeAdjustment = -DateTime.Minutes(5),
+		InitTimeAdjustment = -DateTime.Minutes(4),
 		Compositions = AdjustCompositionsForDifficulty(UnitCompositions.Scrin),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40, RampDuration = DateTime.Minutes(15) }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 15, Max = 40 }),
 		FollowLeader = true,
 		AttackPaths = ScrinAttackPaths,
 		Delay = AdjustDelayForDifficulty(DateTime.Minutes(2)),
 	},
 	SovietMain = {
-		InitTimeAdjustment = -DateTime.Minutes(5),
+		InitTimeAdjustment = -DateTime.Minutes(4),
 		Compositions = AdjustCompositionsForDifficulty(UnitCompositions.Soviet),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40, RampDuration = DateTime.Minutes(15) }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 15, Max = 40 }),
 		FollowLeader = true,
 		AttackPaths = SovietAttackPaths,
 		Delay = AdjustDelayForDifficulty(DateTime.Minutes(2)),
@@ -95,33 +95,25 @@ Squads = {
 	},
 	ScrinFleetKillers = {
 		ActiveCondition = function(squad)
-			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			return #scrinFleet > AirFleetKillersThreshold[Difficulty]
 		end,
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 30, Max = 30 }),
 		Compositions = function(squad)
 			local enervators = { "enrv" }
-			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			for i = 1, math.min(numFleetShips, MaxFleetKillers[Difficulty]) do
 				table.insert(enervators, "enrv")
 			end
 			return { { Aircraft = enervators } }
 		end
 	},
-	ScrinCommandoKillers = {
-		ActiveCondition = function(squad)
-			local commandos = GetMissionPlayersActorsByTypes({ "mast", "rmbo" })
-			return #commandos > 0
-		end,
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 5, Max = 10 }),
-		Compositions = { { Aircraft = { "stmr" } } }
-	},
 	SovietCommandoKillers = {
 		ActiveCondition = function(squad)
 			local commandos = GetMissionPlayersActorsByTypes({ "mast", "rmbo" })
 			return #commandos > 0
 		end,
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 5, Max = 10 }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 5, Max = 15 }),
 		Compositions = { { Aircraft = { "yak" } } }
 	}
 }
@@ -166,6 +158,11 @@ WorldLoaded = function()
     ObjectivePrepare = ScrinRebels.AddObjective("Gather forces and rendezvous with Kane before deadline.")
     ObjectiveDestroyEitherBase = ScrinRebels.AddObjective("Eliminate either Scrin or Soviet base.")
     ObjectiveProtectTemple = ScrinRebels.AddObjective("Kane's Temple must survive.")
+	ObjectiveFindAllBases = ScrinRebels.AddSecondaryObjective("Reclaim all rebel infrastructure.")
+	ObjectiveFindAllNodForces = ScrinRebels.AddSecondaryObjective("Find all scattered Nod forces.")
+
+	BasesReclaimed = 0
+	NodGroupsFound = 0
 
     TimerTicks = DeadlineTime[Difficulty]
     UpdateDeadlineCountdown()
@@ -187,6 +184,11 @@ WorldLoaded = function()
 				Notification("Nod units located.")
 				MediaCA.PlaySound(MissionDir .. "/s_nodunitslocated.aud", 2)
                 TransferStrandedNodUnits(nodUnits)
+				NodGroupsFound = NodGroupsFound + 1
+
+				if NodGroupsFound == #NodStrandedUnits then
+					ScrinRebels.MarkCompletedObjective(ObjectiveFindAllNodForces)
+				end
             end
         end)
     end)
@@ -201,6 +203,11 @@ WorldLoaded = function()
 				Notification("Rebel structures reclaimed.")
 				MediaCA.PlaySound(MissionDir .. "/s_rebstrucreclaimed.aud", 2)
                 TransferRebelStructures(rebelStructures)
+				BasesReclaimed = BasesReclaimed + 1
+
+				if BasesReclaimed == #RebelStructures then
+					ScrinRebels.MarkCompletedObjective(ObjectiveFindAllBases)
+				end
             end
         end)
     end)
@@ -274,7 +281,7 @@ end
 
 UpdateDeadlineCountdown = function()
 	if not IsKaneReached and ObjectivePrepare ~= nil and not ScrinRebels.IsObjectiveCompleted(ObjectivePrepare) then
-		UserInterface.SetMissionText("Rendezvous with Kane before the deadline: " .. UtilsCA.FormatTimeForGameSpeed(TimerTicks), HSLColor.Yellow)
+		UserInterface.SetMissionText("Gather forces and rendezvous with Kane before the deadline: " .. UtilsCA.FormatTimeForGameSpeed(TimerTicks), HSLColor.Yellow)
         if TimerTicks <= 0 then
             ScrinRebels.MarkFailedObjective(ObjectivePrepare)
         end
@@ -351,11 +358,7 @@ InitScrin = function()
 	SetupUnitDefenders(Scrin)
 
 	if IsHardOrAbove() then
-		InitAirAttackSquad(Squads.ScrinFleetKillers, Scrin, MissionPlayers, { "pac", "deva" })
-
-		if IsVeryHardOrAbove() then
-			InitAirAttackSquad(Squads.ScrinCommandoKillers, Scrin, MissionPlayers, { "mast", "rmbo" })
-		end
+		InitAirAttackSquad(Squads.ScrinFleetKillers, Scrin, MissionPlayers, { "pac", "deva", "mshp" })
 	end
 end
 

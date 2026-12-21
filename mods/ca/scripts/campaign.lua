@@ -41,9 +41,9 @@ UnitBuildTimeMultipliers = {
 AttackValueMultipliers = {
 	easy = 0.5, -- standard min 20/s, max 40/s
 	normal = 1, -- standard min 40/s, max 80/s
-	hard = 1.5, -- standard min 60/s, max 120/s
-	vhard = 2, -- standard min 80/s, max 160/s
-	brutal = 2.5 -- standard min 100/s, max 200/s
+	hard = 1.4, -- standard min 56/s, max 112/s
+	vhard = 1.8, -- standard min 72/s, max 144/s
+	brutal = 2.2 -- standard min 88/s, max 176/s
 }
 
 NormalRampDuration = DateTime.Minutes(17)
@@ -59,9 +59,9 @@ RampDurationMultipliers = {
 AttackDelayMultipliers = {
 	easy = 1.5,
 	normal = 1,
-	hard = 0.83,
-	vhard = 0.66,
-	brutal = 0.5
+	hard = 0.86,
+	vhard = 0.72,
+	brutal = 0.58
 }
 
 AirAttackDelayMultipliers = {
@@ -114,7 +114,7 @@ MaxSpecialistAir = {
 
 CapturedCreditsAmount = 1250
 
-EnforceAiBuildRadius = false
+AiBuildRadii = { }
 
 ConyardTypes = { "fact", "afac", "sfac" }
 
@@ -135,6 +135,8 @@ NavalProductionTypes = { "syrd", "spen", "syrd.gdi", "spen.nod" }
 CashRewardOnCaptureTypes = { "proc", "proc.td", "proc.scrin", "silo", "silo.td", "silo.scrin" }
 
 WallTypes = { "sbag", "fenc", "brik", "cycl", "barb" }
+
+ExcludedTargetTypes = { "inva", "invb" }
 
 ProductionTypes = Utils.Concat(ConyardTypes, Utils.Concat(BarracksTypes, Utils.Concat(FactoryTypes, AirProductionTypes)))
 
@@ -161,6 +163,10 @@ RebuildFunctions = {
 	-- 	-- do something
 	-- end
 }
+
+-- defines the behaviour for AI units when they call for help (keyed by InternalName)
+AiCallForHelpBehaviour = { }
+AiCallForHelpResetTime = { }
 
 -- should be populated with the human players in the mission
 MissionPlayers = { }
@@ -360,8 +366,11 @@ end
 
 ChooseRandomTarget = function(unit, targetPlayer)
 	local target = nil
-	local enemies = Utils.Where(targetPlayer.GetActors(), function(self)
-		return self.HasProperty("Health") and unit.CanTarget(self) and not Utils.Any(WallTypes, function(type) return self.Type == type end)
+	local enemies = Utils.Where(targetPlayer.GetActors(), function(e)
+		return e.HasProperty("Health")
+			and unit.CanTarget(e)
+			and (e.HasProperty("Move") or e.HasProperty("StartBuildingRepairs"))
+			and not Utils.Any(ExcludedTargetTypes, function(t) return e.Type == t end)
 	end)
 	if #enemies > 0 then
 		target = Utils.Random(enemies)
@@ -383,7 +392,10 @@ ChooseRandomTargetOfTypes = function(unit, targetPlayer, targetList, targetType)
 		end
 
 		local enemies = Utils.Where(enemies, function(e)
-			return e.HasProperty("Health") and (e.HasProperty("Move") or e.HasProperty("StartBuildingRepairs")) and unit.CanTarget(e)
+			return e.HasProperty("Health")
+				and unit.CanTarget(e)
+				and (e.HasProperty("Move") or e.HasProperty("StartBuildingRepairs"))
+				and not Utils.Any(ExcludedTargetTypes, function(t) return e.Type == t end)
 		end)
 
 		if #enemies > 0 then
@@ -397,7 +409,7 @@ end
 ChooseRandomBuildingTarget = function(unit, targetPlayer)
 	local target = nil
 	local enemies = Utils.Where(targetPlayer.GetActors(), function(e)
-		return e.HasProperty("Health") and e.HasProperty("StartBuildingRepairs") and unit.CanTarget(e) and not Utils.Any(WallTypes, function(t) return e.Type == t end)
+		return e.HasProperty("Health") and e.HasProperty("StartBuildingRepairs") and unit.CanTarget(e)
 	end)
 	if #enemies > 0 then
 		target = Utils.Random(enemies)
@@ -737,9 +749,9 @@ CanRebuild = function(queueItem)
 	local pos = queueItem.CenterPosition
 
 	-- require being in conyard build radius
-	if EnforceAiBuildRadius then
-		local nearbyConyards = Map.ActorsInCircle(pos, WDist.New(20480), function(a)
-			return a.Owner == queueItem.Player
+	if AiBuildRadii[queueItem.Player.InternalName] ~= nil then
+		local nearbyConyards = Map.ActorsInCircle(pos, AiBuildRadii[queueItem.Player.InternalName], function(a)
+			return a.Owner == queueItem.Player and IsConyard(a)
 		end)
 
 		if #nearbyConyards == 0 then
@@ -960,7 +972,7 @@ RestoreSquadProduction = function(oldBuilding, newBuilding)
 	end
 
 	for squadName,squad in pairs(Squads) do
-		if squad.ProducerActors ~= nil then
+		if squad.ProducerActors ~= nil and type(squad.ProducerActors) == "table" then
 			for queue,actors in pairs(squad.ProducerActors) do
 				if actors ~= nil then
 					for idx, a in pairs(actors) do
@@ -975,19 +987,34 @@ RestoreSquadProduction = function(oldBuilding, newBuilding)
 end
 
 -- make specified units have a chance to swap targets when attacked instead of chasing one target endlessly
-TargetSwapChance = function(unit, chance, isMissionPlayerFunc)
+TargetSwapChance = function(unit, chance, isMissionPlayerFunc, afterAttackFunc, excludedAttackerTypes)
 	if isMissionPlayerFunc == nil then
 		isMissionPlayerFunc = function(p) return IsMissionPlayer(p) end
 	end
+
+	if excludedAttackerTypes == nil then
+		excludedAttackerTypes = ExcludedTargetTypes
+	end
+
 	Trigger.OnDamaged(unit, function(self, attacker, damage)
 		if isMissionPlayerFunc(self.Owner) or not isMissionPlayerFunc(attacker.Owner) then
 			return
 		end
+		if Utils.Any(ExcludedTargetTypes, function(t) return attacker.Type == t end) then
+			return
+		end
 		local rand = Utils.RandomInteger(1,100)
 		if rand > 100 - chance then
-			if not unit.IsDead and not attacker.IsDead and unit.HasProperty("Attack") and unit.CanTarget(attacker) then
+			if not unit.IsDead
+				and not attacker.IsDead
+				and unit.HasProperty("Attack")
+				and unit.CanTarget(attacker)
+			then
 				unit.Stop()
 				unit.Attack(attacker)
+				if afterAttackFunc ~= nil then
+					afterAttackFunc(unit)
+				end
 			end
 		end
 	end)
@@ -999,17 +1026,17 @@ CallForHelpOnDamagedOrKilled = function(actor, range, filter, validAttackingPlay
 	end
 	Trigger.OnDamaged(actor, function(self, attacker, damage)
 		if validAttackingPlayerFunc(attacker.Owner) then
-			CallForHelp(self, range, filter)
+			CallForHelp(self, attacker, range, filter, validAttackingPlayerFunc)
 		end
 	end)
 	Trigger.OnKilled(actor, function(self, killer)
 		if validAttackingPlayerFunc(killer.Owner) then
-			CallForHelp(self, range, filter)
+			CallForHelp(self, killer, range, filter, validAttackingPlayerFunc)
 		end
 	end)
 end
 
-CallForHelp = function(self, range, filter)
+CallForHelp = function(self, attacker, range, filter, validAttackingPlayerFunc)
 	if IsMissionPlayer(self.Owner) then
 		return
 	end
@@ -1017,10 +1044,24 @@ CallForHelp = function(self, range, filter)
 	local selfId = tostring(self)
 	if not AlertedUnits[selfId] then
 		if not self.IsDead then
-			AlertedUnits[selfId] = true
 			if not filter or filter(self) then
+				AlertedUnits[selfId] = true
+				local startLoc = self.Location
 				self.Stop()
-				IdleHunt(self)
+
+				if AiCallForHelpBehaviour[self.Owner.InternalName] == "AttackMove" then
+					if not attacker.IsDead and self.HasProperty("AttackMove") then
+						self.AttackMove(attacker.Location)
+					end
+				else
+					IdleHunt(self)
+				end
+
+				if AiCallForHelpResetTime[self.Owner.InternalName] then
+					Trigger.AfterDelay(AiCallForHelpResetTime[self.Owner.InternalName], function()
+						ResetCallForHelp(self, range, filter, validAttackingPlayerFunc, startLoc)
+					end)
+				end
 			end
 		end
 
@@ -1032,8 +1073,39 @@ CallForHelp = function(self, range, filter)
 			local nearbyUnitId = tostring(nearbyUnit)
 			if not nearbyUnit.IsDead and not AlertedUnits[nearbyUnitId] then
 				AlertedUnits[nearbyUnitId] = true
+				local nearbyUnitStartLoc = nearbyUnit.Location
 				nearbyUnit.Stop()
-				IdleHunt(nearbyUnit)
+
+				if AiCallForHelpBehaviour[nearbyUnit.Owner.InternalName] == "AttackMove" then
+					if not attacker.IsDead and nearbyUnit.HasProperty("AttackMove") then
+						nearbyUnit.AttackMove(attacker.Location)
+					end
+				else
+					IdleHunt(nearbyUnit)
+				end
+
+				if AiCallForHelpResetTime[nearbyUnit.Owner.InternalName] then
+					Trigger.AfterDelay(AiCallForHelpResetTime[nearbyUnit.Owner.InternalName], function()
+						ResetCallForHelp(nearbyUnit, range, filter, validAttackingPlayerFunc, nearbyUnitStartLoc)
+					end)
+				end
+			end
+		end)
+	end
+end
+
+ResetCallForHelp = function(self, range, filter, validAttackingPlayerFunc, startLoc)
+	if not self.IsDead then
+		local selfId = tostring(self)
+		AlertedUnits[selfId] = false
+		Trigger.ClearAll(self)
+		Trigger.AfterDelay(1, function()
+			if not self.IsDead and not AlertedUnits[selfId] and not IsMissionPlayer(self.Owner) then
+				self.Stop()
+				if self.HasProperty("AttackMove") then
+					self.AttackMove(startLoc)
+				end
+				CallForHelpOnDamagedOrKilled(self, range, filter, validAttackingPlayerFunc)
 			end
 		end)
 	end
@@ -1082,6 +1154,10 @@ InitAttackSquad = function(squad, player, targetPlayers)
 
 	if squad.IdleUnits == nil then
 		squad.IdleUnits = { }
+	end
+
+	if squad.SentUnits == nil then
+		squad.SentUnits = { }
 	end
 
 	if squad.Delay ~= nil then
@@ -1304,7 +1380,7 @@ ProduceNextAttackSquadUnit = function(squad, queue, unitIndex)
 			end
 
 			Trigger.AfterDelay(ticksUntilNext, function()
-				InitAttackSquad(squad, squad.Player, squad.TargetPlayers)
+				InitAttackWave(squad)
 			end)
 		end
 	-- if more units to build, set them to produce after delay equal to their build time (with difficulty multiplier applied)
@@ -1321,10 +1397,18 @@ ProduceNextAttackSquadUnit = function(squad, queue, unitIndex)
 		-- after the build time has elapsed
 		Trigger.AfterDelay(buildTime, function()
 			local producer = nil
+			local producerActors = nil
+
+			if squad.ProducerActors ~= nil then
+				if type(squad.ProducerActors) == "function" then
+					producerActors = squad.ProducerActors(queue)
+				elseif squad.ProducerActors[queue] ~= nil then
+					producerActors = squad.ProducerActors[queue]
+				end
+			end
 
 			-- find appropriate producer actor (either the first/random specific actor, or if not found, randomly selected of from specified types)
-			if squad.ProducerActors ~= nil and squad.ProducerActors[queue] ~= nil then
-				local producerActors = squad.ProducerActors[queue]
+			if producerActors ~= nil then
 				if squad.RandomProducerActor then
 					producerActors = Utils.Shuffle(producerActors)
 				end
@@ -1405,8 +1489,9 @@ HandleProducedSquadUnit = function(produced, producerId, squad)
 	InitSquadAssignmentQueueForProducer(producerId, squad.Player)
 
 	-- assign unit to IdleUnits of the next squad in the assignment queue of the producer
-	if SquadAssignmentQueue[squad.Player.InternalName][producerId][1] ~= nil then
-		local assignedSquad = SquadAssignmentQueue[squad.Player.InternalName][producerId][1]
+	local assignedSquad = SquadAssignmentQueue[squad.Player.InternalName][producerId][1]
+
+	if assignedSquad ~= nil then
 		assignedSquad.IdleUnits[#assignedSquad.IdleUnits + 1] = produced
 		table.remove(SquadAssignmentQueue[squad.Player.InternalName][producerId], 1)
 
@@ -1424,7 +1509,9 @@ HandleProducedSquadUnit = function(produced, producerId, squad)
 		produced.Hunt()
 	end
 
-	TargetSwapChance(produced, 10)
+	if assignedSquad == nil or not assignedSquad.IsAirSquad then
+		TargetSwapChance(produced, 10)
+	end
 end
 
 -- used to make sure multiple squads being produced from the same structure don't get mixed up
@@ -1545,6 +1632,18 @@ SendAttackSquad = function(squad)
 			if not a.IsDead and a.IsInWorld then
 				if squad.FollowLeader ~= nil and squad.FollowLeader == true and squadLeader == nil then
 					squadLeader = a
+					local squadLeaderStartLocation = a.Location
+
+					-- if squad leader hasn't moved more than 10 cells after 30 seconds, clear the leader
+					Trigger.AfterDelay(DateTime.Seconds(30), function()
+						if squadLeader ~= nil and squadLeaderStartLocation ~= nil and not squadLeader.IsDead then
+							local xDiff = math.abs(squadLeader.Location.X - squadLeaderStartLocation.X)
+							local yDiff = math.abs(squadLeader.Location.Y - squadLeaderStartLocation.Y)
+							if xDiff <= 10 and yDiff <= 10 then
+								ClearSquadLeader(squadLeader)
+							end
+						end
+					end)
 				end
 
 				-- if squad leader, queue attack move to each attack path waypoint
@@ -1580,6 +1679,8 @@ SendAttackSquad = function(squad)
 						ClearSquadLeader(SquadLeaders[actorId])
 					end)
 				end
+
+				table.insert(squad.SentUnits, a)
 			end
 		end)
 	end
@@ -1668,7 +1769,7 @@ SetupChurchMoneyCrates = function(churchOwner)
 	local churches = churchOwner.GetActorsByTypes({ "v01", "v25" })
 	Utils.Do(churches, function(a)
 		Trigger.OnKilled(a, function(self, killer)
-			Actor.Create("moneycrate", true, { Owner = churchOwner, Location = a.Location })
+			Actor.Create("moneycrate", true, { Owner = killer.Owner, Location = a.Location })
 		end)
 	end)
 end
@@ -1964,6 +2065,10 @@ AdjustTimeForGameSpeed = function(ticks)
 	end
 
 	return ticks
+end
+
+MinutesAndSeconds = function(minutes, seconds)
+	return DateTime.Minutes(minutes) + DateTime.Seconds(seconds)
 end
 
 PanToPos = function(targetPos, speed)
@@ -2355,6 +2460,7 @@ CalculatePlayerCharacteristics = function()
 		InfantryValue = 0,
 		HeavyValue = 0,
 		AirValue = 0,
+		ArmyValue = 0
 	}
 
 	Utils.Do(MissionPlayers, function(p)
@@ -2365,6 +2471,7 @@ CalculatePlayerCharacteristics = function()
 			InfantryValue = 0,
 			HeavyValue = 0,
 			AirValue = 0,
+			ArmyValue = p.ArmyValue
 		}
 
 		local infantryValue = 0
@@ -2381,8 +2488,11 @@ CalculatePlayerCharacteristics = function()
 		end)
 
 		local heavyUnits = p.GetActorsByArmorTypes({ "Heavy" })
+		local filteredHeavyUnits = Utils.Where(heavyUnits, function(u) return
+			not IsHarvester(u) and not IsMcv(u)
+		end)
 
-		Utils.Do(heavyUnits, function(u)
+		Utils.Do(filteredHeavyUnits, function(u)
 			if UnitCosts[u.Type] == nil then
 				UnitCosts[u.Type] = ActorCA.CostOrDefault(u.Type)
 			end
@@ -2425,6 +2535,7 @@ CalculatePlayerCharacteristics = function()
 		PlayerCharacteristics["MissionPlayers"].InfantryValue = PlayerCharacteristics["MissionPlayers"].InfantryValue + PlayerCharacteristics[p.InternalName].InfantryValue
 		PlayerCharacteristics["MissionPlayers"].HeavyValue = PlayerCharacteristics["MissionPlayers"].HeavyValue + PlayerCharacteristics[p.InternalName].HeavyValue
 		PlayerCharacteristics["MissionPlayers"].AirValue = PlayerCharacteristics["MissionPlayers"].AirValue + PlayerCharacteristics[p.InternalName].AirValue
+		PlayerCharacteristics["MissionPlayers"].ArmyValue = PlayerCharacteristics["MissionPlayers"].ArmyValue + PlayerCharacteristics[p.InternalName].ArmyValue
 	end)
 
 	if PlayerCharacteristics["MissionPlayers"].InfantryValue > 20000 then
@@ -2531,6 +2642,9 @@ UnitCompositions = {
 		------ Anti-infantry
 		{ Infantry = { "e3", "enfo", "e1", "e1", "e1", "enfo", "e1", "e1", "enfo", "e3", "e1", "e1", "enfo", "e1", "e1", "e1", "e1", "e1", "e1", "enfo", "enfo" }, Vehicles = { "ptnk", "ptnk", "ptnk", "cryo", "ptnk", "ptnk" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassInfantry" } },
 
+		------ Anti-air
+		{ Infantry = { "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1" }, Vehicles = { "2tnk", "ifv", "ifv", "ifv", "ifv.ai", "ifv", "ifv", "ifv" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassAir" } },
+
 		-- Specials
 		{ Infantry = {}, Vehicles = { "ctnk", "ctnk", "ctnk", "ctnk", "ctnk", "ctnk"  }, MinTime = DateTime.Minutes(18), IsSpecial = true },
 		{ Infantry = { "seal", "seal", "seal", "seal", "seal", "seal", "e7" }, Vehicles = { }, MinTime = DateTime.Minutes(18), IsSpecial = true },
@@ -2556,6 +2670,9 @@ UnitCompositions = {
 		------ Anti-infantry
 		{ Infantry = { "e3", "e1", "e1", "e1", "e1", "shok", "shok", "ttrp", "e1", "e1", "e1", "e1", "e1", "e1", "e1", "e1", "e1" }, Vehicles = { "btr", "btr", "ttnk", "v2rl", "ttnk", "btr", "v2rl", "v2rl" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassInfantry" } },
 
+		------ Anti-air
+		{ Infantry = { "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1", "e3", "e1" }, Vehicles = { "3tnk", "btr", "btr", "btr", "btr", "btr", "btr", "btr", "btr" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassAir" } },
+
 		-- Specials
 		{ Infantry = { "ttrp", "ttrp", "ttrp", "ttrp", "ttrp", "ttrp", "ttrp", "ttrp" }, Vehicles = { "ttnk", "ttra", "ttnk", "ttra", "ttnk", "ttnk", "ttra" }, MinTime = DateTime.Minutes(18), IsSpecial = true },
 		{ Infantry = { "deso", "deso", "deso", "deso", "deso", "deso", "deso", "deso" }, Vehicles = { "4tnk.erad", "4tnk.erad", "4tnk.erad", "4tnk.erad", "4tnk.erad" }, MinTime = DateTime.Minutes(18), IsSpecial = true }
@@ -2563,7 +2680,7 @@ UnitCompositions = {
 	GDI = {
 		-- 0 to 10 minutes
 		{ Infantry = {}, Vehicles = { HumveeOrGuardianDrone, HumveeOrGuardianDrone, HumveeOrGuardianDrone, HumveeOrGuardianDrone, HumveeOrGuardianDrone }, MaxTime = DateTime.Minutes(10) },
-		{ Infantry = { "n3", "n1", "n1", "n1", "n3", "n1", "n2", "n2" }, Vehicles = { "mtnk", "mtnk", "msam", "vulc", "vulc.ai"  }, MaxTime = DateTime.Minutes(10) },
+		{ Infantry = { "n3", "n1", "n1", "n1", "n3", "n1", "n2", "n2", "n1" }, Vehicles = { "mtnk", "mtnk", "vulc.ai"  }, MaxTime = DateTime.Minutes(10) },
 		{ Infantry = { "n3", "n1", "n1", "n1", "n3", "n1", "n2", "n2", "n1", "n1", "n1", "n3" }, Vehicles = { "mtnk", "mtnk", HumveeOrGuardianDrone, HumveeOrGuardianDrone }, MaxTime = DateTime.Minutes(10) },
 
 		-- 10 minutes onwards
@@ -2587,6 +2704,9 @@ UnitCompositions = {
 
 		------ Anti-infantry
 		{ Infantry = { "n3", "n1", "n1", "n1", "n3", "n1", "n1", "n1", "n3", "n1", "n1", "n1", "n1", "n1", "n1", "n1", "n1" }, Vehicles = { "wolv", "wolv", "vulc", "vulc.ai", "wolv", "disr", "jugg", "wolv" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassInfantry" } },
+
+		------ Anti-air
+		{ Infantry = { "n3", "n1", "n3", "n1", "n3", "n1", "n3", "n1", "n3", "n1", "n3", "n1", "n3", "n1", "n3", "n1" }, Vehicles = { "mtnk", "vulc", "vulc", "vulc", "vulc", "vulc", "vulc", "vulc" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassAir" } },
 
 		-- Specials
 		{ Infantry = { "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2", "n2" }, Vehicles = { "htnk.ion", "htnk.ion", "htnk.ion" }, MinTime = DateTime.Minutes(18), IsSpecial = true },
@@ -2618,6 +2738,9 @@ UnitCompositions = {
 		------ Anti-infantry
 		{ Infantry = { "n4", "n4", "n1", "n1", "n1", "n1", "n1", "n1", "n4", "n4", "n4", "n4", "n1", "n1", "n1", "n1", "n4", "n4" }, Vehicles = { "ltnk.laser", "ltnk.laser", "mlrs", FlameTankHeavyFlameTankOrHowitzer, FlameTankHeavyFlameTankOrHowitzer, "mlrs" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassInfantry" } },
 
+		------ Anti-air
+		{ Infantry = { "n3c", "n1c", "n3c", "n1c", "n3c", "n1c", "n3c", "n1c", "n3c", "n1c", "n3c", "n1c" }, Vehicles = { "bike", "bike", "bike", "stnk.nod", "bike", "bike", "bike", "reap" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassAir" } },
+
 		-- Specials
 		{ Infantry = { "bh", "bh", "bh", "bh", "bh", "bh", "bh", "bh", "bh" }, Vehicles = { "hftk", "hftk", "hftk", "hftk", "hftk", "hftk" }, MinTime = DateTime.Minutes(18), IsSpecial = true },
 		{ Infantry = { "n3", "n1", "n1", "n1", "n4", "n1", "n3", "n1", "n1", "n1", "n1", "n1", "n1", "n3", "n1", "n1" }, Vehicles = { "wtnk", "wtnk", "wtnk", "wtnk", "wtnk" }, MinTime = DateTime.Minutes(18), IsSpecial = true },
@@ -2640,6 +2763,9 @@ UnitCompositions = {
 
 		------ Anti-tank
 		{ Infantry = { "s3", "s4", "s1", "s4", "s4", "s1", "s4", "s4", "s3", "s1", "s4", "s1", "s4", "s4", "s4" }, Vehicles = { "gunw", "devo", "devo", "gunw", "devo", "atmz", "devo", "tpod", "atmz", "devo" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassHeavy" } },
+
+		------ Anti-air
+		{ Infantry = { "s3", "s1", "s3", "s1", "s3", "s1", "s3", "s1", "s3", "s1", "s3", "s1", "s3", "s3" }, Vehicles = { "gunw", "gunw", "gunw", "gunw", "gunw", "gunw", "shrw", "shrw", "shrw" }, MinTime = DateTime.Minutes(16), RequiredTargetCharacteristics = { "MassAir" } },
 
 		-- 19 minutes onwards
 		{ Infantry = { "s3", "s1", "s1", "s1", "s1", "s1", "s2", "s2", "s3", "s3", "s3", "s4", "s4" }, Vehicles = { "intl.ai2", GunWalkerSeekerOrLacerator, "intl.ai2", CorrupterOrDevourer, GunWalkerSeekerOrLacerator, TripodVariant, AtomizerObliteratorOrRuiner }, Aircraft = { PacOrDevastator, "pac" }, MinTime = DateTime.Minutes(19), },

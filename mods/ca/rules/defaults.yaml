@@ -92,6 +92,11 @@
 		Sequence: tag-primary
 
 ^BotBuilding:
+	GrantConditionOnBotOwner@OwnedByAi:
+		Condition: owned-by-ai
+		Bots: brutal, vhard, hard, normal, easy, naval, campaign, dormant
+	DummyConditionConsumer@OwnedByAi:
+		Condition: owned-by-ai
 	GrantConditionOnBotOwner@BrutalAI:
 		Condition: owned-by-brutal-ai
 		Bots: brutal
@@ -168,7 +173,18 @@
 		Multiplier: 115
 		Prerequisites: is-easy-ai
 
+^MobileConstructionYard:
+	UpdatesCount@EconomyDamage:
+		Type: MCVKilled
+		LossType: MCVLost
+		UpdateOn: Killed
+
 ^BotGroundProductionBonus:
+	GrantConditionOnBotOwner@OwnedByAi:
+		Condition: owned-by-ai
+		Bots: brutal, vhard, hard, normal, easy, naval, campaign, dormant
+	DummyConditionConsumer@OwnedByAi:
+		Condition: owned-by-ai
 	ProductionCostMultiplier@brutalbonus:
 		Multiplier: 60
 		Prerequisites: is-brutal-ai
@@ -183,6 +199,11 @@
 		Prerequisites: is-easy-ai
 
 ^BotAirProductionBonus:
+	GrantConditionOnBotOwner@OwnedByAi:
+		Condition: owned-by-ai
+		Bots: brutal, vhard, hard, normal, easy, naval, campaign, dormant
+	DummyConditionConsumer@OwnedByAi:
+		Condition: owned-by-ai
 	ProductionCostMultiplier@brutalbonus:
 		Multiplier: 95
 		Prerequisites: is-brutal-ai
@@ -225,20 +246,20 @@
 		Weapon: commandeer
 		Name: commandeer
 		TargetRelationships: Neutral
-		RequiresCondition: botowner
-	GrantConditionOnBotOwner@AIHELPER:
-		Condition: botowner
-		Bots: brutal, vhard, hard, normal, easy, naval, campaign
+		RequiresCondition: owned-by-ai
+	GrantConditionOnBotOwner@OwnedByAi:
+		Condition: owned-by-ai
+		Bots: brutal, vhard, hard, normal, easy, naval, campaign, dormant
 	GrantConditionOnAttack@AIHELPER:
 		Condition: removeunit
 		ArmamentNames: commandeer
-		RequiresCondition: botowner
+		RequiresCondition: owned-by-ai
 	KillsSelf@AIHELPER:
 		RemoveInstead: true
 		RequiresCondition: removeunit
 	AutoTargetPriority@AIHELPER:
 		ValidTargets: NoCrew
-		RequiresCondition: botowner
+		RequiresCondition: owned-by-ai
 		Priority: 1
 	WithInfantryBody:
 		AttackSequences:
@@ -289,6 +310,15 @@
 		RequiresCondition: rank-veteran == 2
 		Modifier: 90
 	ReloadDelayMultiplier@RANK-ELITE:
+		RequiresCondition: rank-elite && !development-policy3
+		Modifier: 80
+	ReloadAmmoDelayMultiplier@RANK-1:
+		RequiresCondition: rank-veteran == 1
+		Modifier: 95
+	ReloadAmmoDelayMultiplier@RANK-2:
+		RequiresCondition: rank-veteran == 2
+		Modifier: 90
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
 		RequiresCondition: rank-elite && !development-policy3
 		Modifier: 80
 	ChangesHealth@ELITE:
@@ -387,12 +417,18 @@
 	ReloadDelayMultiplier@EliteDevelopmentPolicy3:
 		RequiresCondition: rank-elite && development-policy3
 		Modifier: 75
+	ReloadAmmoDelayMultiplier@EliteDevelopmentPolicy3:
+		RequiresCondition: rank-elite && development-policy3
+		Modifier: 60
 
 ^Berserk:
 	SpeedMultiplier@BERSERK:
 		RequiresCondition: berserkactive
 		Modifier: 125
 	ReloadDelayMultiplier@BERSERK:
+		RequiresCondition: berserkactive
+		Modifier: 50
+	ReloadAmmoDelayMultiplier@BERSERK:
 		RequiresCondition: berserkactive
 		Modifier: 50
 	ExternalCondition@BERSERK:
@@ -419,6 +455,9 @@
 	ReloadDelayMultiplier@FRENZY:
 		RequiresCondition: frenzy
 		Modifier: 75
+	ReloadAmmoDelayMultiplier@FRENZY:
+		RequiresCondition: frenzy
+		Modifier: 75
 	ExternalCondition@FRENZY:
 		Condition: frenzyinit
 	WithPalettedOverlay@FRENZY:
@@ -438,6 +477,9 @@
 		RequiresCondition: frenzyinit
 		Duration: 500
 	ReloadDelayMultiplier@FRENZYDEBUFF:
+		RequiresCondition: !frenzy && frenzyinit
+		Modifier: 115
+	ReloadAmmoDelayMultiplier@FRENZYDEBUFF:
 		RequiresCondition: !frenzy && frenzyinit
 		Modifier: 115
 	SpeedMultiplier@FRENZYDEBUFF:
@@ -480,9 +522,9 @@
 	ReloadAmmoDelayMultiplier@Inspiration2:
 		RequiresCondition: inspiration >= 2
 		Modifier: 84
-	SpeedMultiplier@Inspiration2:
+	RangeMultiplier@Inspiration2:
 		RequiresCondition: inspiration >= 2
-		Modifier: 130
+		Modifier: 115
 	WithIdleOverlay@Inspiration1:
 		Image: ussrstar
 		Sequence: idle-overlay1
@@ -503,7 +545,7 @@
 	ExternalCondition@HeroOfTheUnion:
 		Condition: herooftheunion
 	FlatHealthDamageMultiplier@HeroOfTheUnion:
-		HP: 28000
+		HP: 16000
 		RequiresCondition: herooftheunion
 	SpeedMultiplier@HeroOfTheUnion:
 		Modifier: 120
@@ -515,7 +557,7 @@
 		Modifier: 66
 		RequiresCondition: herooftheunion
 	RangeMultiplier@HeroOfTheUnion:
-		Modifier: 150
+		Modifier: 115
 		RequiresCondition: herooftheunion
 	WithIdleOverlay@HeroOfTheUnionLight:
 		Sequence: light
@@ -524,7 +566,7 @@
 		RequiresCondition: herooftheunion
 		IsDecoration: True
 	WithIdleOverlay@HeroOfTheUnionCrest:
-		Sequence: star
+		Sequence: star3
 		Image: hero-overlay
 		Palette: effect
 		RequiresCondition: herooftheunion
@@ -535,32 +577,43 @@
 		RequiresCondition: herooftheunion
 		Condition: rank-elite
 
+^HeroOfTheUnionTargetableRocket:
+	Inherits: ^HeroOfTheUnionTargetable
+	ReloadDelayMultiplier@HeroOfTheUnion:
+		Modifier: 75
+	ReloadAmmoDelayMultiplier@HeroOfTheUnion:
+		Modifier: 75
+
 ^HeroOfTheUnionTargetableGrenFlamer:
 	Inherits: ^HeroOfTheUnionTargetable
 	FlatHealthDamageMultiplier@HeroOfTheUnion:
 		HP: 5000
 	ReloadDelayMultiplier@HeroOfTheUnion:
 		Modifier: 90
-	RangeMultiplier@HeroOfTheUnion:
-		Modifier: 170
+	ReloadAmmoDelayMultiplier@HeroOfTheUnion:
+		Modifier: 90
+
+^HeroOfTheUnionTargetableCommissar:
+	Inherits: ^HeroOfTheUnionTargetable
+	FlatHealthDamageMultiplier@HeroOfTheUnion:
+		HP: 12000
 
 ^IdolOfKane:
-	ExternalCondition@IdolOfKaneBuff:
-		Condition: iokbuff
-	SpeedMultiplier@IdolOfKaneBuff:
-		RequiresCondition: iokbuff
-		Modifier: 130
-	ReloadDelayMultiplier@IdolOfKaneBuff:
-		RequiresCondition: iokbuff
-		Modifier: 85
+	ExternalCondition@IdolOfKaneBuff1:
+		Condition: iokbuff1
+	ExternalCondition@IdolOfKaneBuff2:
+		Condition: iokbuff2
+	SpeedMultiplier@IdolOfKaneBuff1:
+		RequiresCondition: iokbuff1
+		Modifier: 125
+	SpeedMultiplier@IdolOfKaneBuff2:
+		RequiresCondition: iokbuff2
+		Modifier: 150
 	ExternalCondition@IdolOfKaneDebuff:
 		Condition: iokdebuff
 	SpeedMultiplier@IdolOfKaneDebuff:
 		RequiresCondition: iokdebuff
 		Modifier: 80
-	ReloadDelayMultiplier@IdolOfKaneDebuff:
-		RequiresCondition: iokdebuff
-		Modifier: 120
 
 ^Chronoshiftable:
 	ChronoshiftableCA:
@@ -771,22 +824,17 @@
 		TargetTypes: PowerDrainable
 	ExternalCondition@POWERDRAIN:
 		Condition: powerdrain
-	PowerMultiplier@POWERDRAIN:
-		Modifier: 0
-		RequiresCondition: powerdrain
-	ExternalCondition@DiscPowerDrain:
-		Condition: discpowerdrain
-	Power@DiscPowerDrain:
+	Power@PowerDrain:
 		Amount: -200
-		RequiresCondition: discpowerdrain
+		RequiresCondition: powerdrain
 	WithColoredOverlay@POWERDRAIN:
-		RequiresCondition: powerdrain || discpowerdrain
+		RequiresCondition: powerdrain
 		Color: 000000b4
 	WithDecoration@POWERDRAIN:
 		Image: poweroff
 		Sequence: offline
 		Palette: chrome
-		RequiresCondition: powerdrain || discpowerdrain
+		RequiresCondition: powerdrain
 		Position: Center
 		ValidRelationships: Ally, Enemy, Neutral
 
@@ -1066,7 +1114,7 @@
 		BlinkPatterns:
 			bino: Off, On
 	GrantConditionOnTerrain@HAZMATSOVIET:
-		TerrainTypes: Rough, Beach, Ford, Ore, Gems, Tiberium, BlueTiberium, BlackTiberium
+		TerrainTypes: Rough, Beach, Ford, Ore, Gems, Tiberium, BlueTiberium, WhiteTiberium, BlackTiberium
 		Condition: onrough
 	SpeedMultiplier@HAZMATSOVIET:
 		RequiresCondition: hazmatsuits-soviet && onrough
@@ -1104,7 +1152,7 @@
 		Modifier: 95
 
 ^CustodianBuff:
-	ExternalCondition@InspirationCmsr:
+	ExternalCondition@MachineLearning:
 		Condition: machine-learning
 	GainsExperienceMultiplier@MachineLearning1:
 		Modifier: 125
@@ -1466,7 +1514,7 @@
 		BlinkPattern: on, off
 		RequiresSelection: True
 		ValidRelationships: Ally, Neutral
-	ExternalCondition@NREPAIR-AI:
+	ExternalCondition@NREPAIR:
 		Condition: nrepair
 	WithIdleOverlay@NSHIELD:
 		Sequence: idle
@@ -1564,7 +1612,7 @@
 		UncloakSound: appear1md.aud
 		UncloakOn: Attack, Unload, Infiltrate, Demolish
 	DamageMultiplier@TIBSTEALTH:
-		Modifier: 90
+		Modifier: 85
 		RequiresCondition: tibstealth
 	ExternalCondition@TIBSTEALTH:
 		Condition: tibstealth
@@ -1770,13 +1818,16 @@
 	DamageTypeDamageMultiplier@A2GPROTECTION:
 		Modifier: 60
 	Harvester:
-		Resources: Tiberium, BlueTiberium, BlackTiberium, Ore, Gems
+		Resources: Tiberium, BlueTiberium, WhiteTiberium, BlackTiberium, Ore, Gems
 		BaleUnloadDelay: 1
 		BaleLoadDelay: 4
 		SearchFromProcRadius: 15
 		SearchFromHarvesterRadius: 8
 		HarvestFacings: 8
 		EmptyCondition: no-ore
+	HarvestsNode:
+		TargetTypes: ResourceNode
+		RangeCircleColor: 00cc00cc
 	DockClientManager:
 	WithStoresResourcesPipsDecoration:
 		Position: BottomLeft
@@ -1789,9 +1840,10 @@
 			Tiberium: pip-green
 			BlueTiberium: pip-blue
 			BlackTiberium: pip-green
+			WhiteTiberium: pip-green
 	StoresResources:
 		Capacity: 26
-		Resources: Tiberium, BlueTiberium, BlackTiberium, Ore, Gems
+		Resources: Tiberium, BlueTiberium, WhiteTiberium, BlackTiberium, Ore, Gems
 	TransferResourcesOnTransform:
 	GrantConditionOnPrerequisite@HARVBALANCE:
 		Condition: global-balancedharvesting
@@ -2165,24 +2217,12 @@
 		LimitCondition: mdrn-attached
 
 ^ObserverAttachable:
-	GrantTimedCondition@ObserverIcon:
-		Condition: observer-icon-hidden
-		Duration: 750
-		RequiresCondition: observer-attached
-	WithDecoration@ObserverIconWatched:
+	WithDecoration@ObserverIcon:
 		Image: watched
 		Sequence: idle
 		Palette: scrineffect
 		Position: Top
-		ValidRelationships: Ally
-		Margin: 0, 8
-		RequiresCondition: observer-attached && !observer-icon-hidden
-	WithDecoration@ObserverIconWatcher:
-		Image: watched
-		Sequence: idle
-		Palette: scrineffect
-		Position: Top
-		ValidRelationships: Enemy, Neutral
+		ValidRelationships: Ally, Enemy, Neutral
 		Margin: 0, 8
 		RequiresCondition: observer-attached
 
@@ -2436,7 +2476,7 @@
 
 ^DevelopmentPolicyDiscount:
 	ProductionCostMultiplier@DevelopmentPolicy2:
-		Multiplier: 85
+		Multiplier: 80
 		Prerequisites: development.policy, influence.level2
 
 ^SovietT4Boost:
@@ -2505,6 +2545,7 @@
 	Inherits@KillZoneTargetable: ^KillZoneTargetable
 	Inherits@Anathema: ^Anathema
 	Inherits@Berserk: ^Berserk
+	Inherits@IdolOfKane: ^IdolOfKane
 	Inherits@DevelopmentPolicyVeterancyBonus: ^DevelopmentPolicyVeterancyBonus
 	Inherits@ConditionIcons: ^ConditionIcons
 	RevealsFaction:
@@ -2586,7 +2627,7 @@
 		RevealGeneratedShroud: True
 		RequiresCondition: revealonfire
 	RevealOnDeath:
-		Duration: 100
+		Duration: 5
 		Radius: 2c512
 	Carryable:
 		CarriedCondition: passenger
@@ -2753,7 +2794,7 @@
 		ResponsiveBetweenCells: true
 	GrantConditionOnTerrain@ONTIB:
 		Condition: on-tib
-		TerrainTypes: Tiberium, BlueTiberium, BlackTiberium
+		TerrainTypes: Tiberium, BlueTiberium, WhiteTiberium, BlackTiberium
 	GrantStackingCondition@TIBEXPOSED:
 		Condition: tibexposed
 		RequiresCondition: on-tib
@@ -2885,7 +2926,7 @@
 		RevealGeneratedShroud: True
 		RequiresCondition: revealonfire
 	RevealOnDeath:
-		Duration: 100
+		Duration: 5
 	DetectCloaked:
 		DetectionTypes: Cloak
 		Range: 1c512
@@ -3098,7 +3139,11 @@
 	AddsToReclaimableValue@Cyborg:
 		Type: Cyborg
 		ValuePercentage: 15
-		RequiresCondition: reclaimed-fabrication
+		RequiresCondition: reclaimed-fabrication && !machine-learning
+	AddsToReclaimableValue@Custodian:
+		Type: Cyborg
+		ValuePercentage: 30
+		RequiresCondition: reclaimed-fabrication && machine-learning
 	GrantConditionOnPrerequisite@ReclaimedFabrication:
 		Condition: reclaimed-fabrication
 		Prerequisites: cyborgprod.upgrade
@@ -3127,7 +3172,7 @@
 	Wanders:
 		MinMoveDelay: 150
 		MaxMoveDelay: 750
-		AvoidTerrainTypes: Tiberium, BlueTiberium, BlackTiberium
+		AvoidTerrainTypes: Tiberium, BlueTiberium, WhiteTiberium, BlackTiberium
 	MapEditorData:
 		Categories: Civilian infantry
 
@@ -3139,6 +3184,8 @@
 	Tooltip@COMBATANT:
 		Name: Technician
 		RequiresCondition: owned-by-combatant
+	TooltipExtras:
+		Description: Armed with a handgun.
 	GrantConditionOnCombatantOwner@COMBATANT:
 		Condition: owned-by-combatant
 	Convertible:
@@ -3256,7 +3303,7 @@
 		RevealGeneratedShroud: True
 		RequiresCondition: revealonfire
 	RevealOnDeath:
-		Duration: 100
+		Duration: 5
 		Radius: 2c512
 	DamagedByTintedCells@RADSTRONG:
 		Damage: 100
@@ -3296,12 +3343,9 @@
 	DetectCloaked@UNDERBRIDGE:
 		DetectionTypes: Underbridge
 		Range: 5c0
-	GrantConditionOnBotOwner@IAMBOT:
-		Condition: botowner
-		Bots: brutal, vhard, hard, normal, easy, naval
 	Wanders@NOIDLENAVY:
 		WanderMoveRadius: 3
-		RequiresCondition: (botowner && under-bridge)
+		RequiresCondition: (owned-by-ai && under-bridge)
 	GpsRadarDot:
 		Sequence: Ship
 	Encyclopedia:
@@ -3339,7 +3383,7 @@
 		RequiresCondition: !under-bridge && !being-warped
 	-MustBeDestroyed:
 	Wanders@NOIDLENAVY:
-		RequiresCondition: (botowner && crossing-ford) ||  (botowner && under-bridge)
+		RequiresCondition: (owned-by-ai && crossing-ford) || (owned-by-ai && under-bridge)
 	-Targetable@MINIDRONE:
 	-ChangesHealth@MINIDRONE:
 	WithColoredSelectionBox@INVIS:
@@ -3411,7 +3455,7 @@
 		Radius: 2c0
 		GroundPosition: true
 	RevealOnDeath:
-		Duration: 100
+		Duration: 5
 		Radius: 2c512
 	Contrail@1:
 		StartColorUsePlayerColor: false
@@ -3538,7 +3582,7 @@
 		VTOL: true
 		InitialFacing: 896
 		CanSlide: True
-		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
+		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
 		Crushes: crate, mine, infantry, husk
 	Repairable:
 		RepairActors: fix, rep, srep, hpad, hpad.td, afld, afld.gdi, grav
@@ -3832,6 +3876,7 @@
 		Categories: Defense
 	-CommandBarBlacklist:
 	RevealOnDeath:
+		Duration: 5
 		Radius: 2c768
 	GrantConditionOnPrerequisite@ROF:
 		Condition: revealonfire
@@ -4121,6 +4166,9 @@
 	Interactable:
 
 ^ResourceNode:
+	Targetable@ResourceNode:
+		TargetTypes: ResourceNode
+	FrozenUnderFog:
 	SeedsResourceCA:
 		RequiresCondition: !voidspike
 	GrantConditionOnPrerequisite@FastRegrowth:
@@ -4169,7 +4217,6 @@
 	AppearsOnRadar:
 	RadarColorFromTerrain:
 		Terrain: Tiberium
-	HiddenUnderShroud:
 	WithMakeAnimation:
 	MapEditorData:
 		Categories: Resource spawn
@@ -4282,7 +4329,7 @@
 	Inherits: ^BasicHusk
 	Inherits@chrono: ^Chronoshiftable
 	Husk:
-		AllowedTerrain: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
+		AllowedTerrain: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
 	WithIdleOverlay@Burns:
 		Image: fire
 		Sequence: 1
@@ -4355,7 +4402,7 @@
 		Explosion: UnitExplodePlane
 	-MapEditorData:
 	RevealOnDeath:
-		Duration: 60
+		Duration: 5
 		Radius: 4c0
 	Contrail@1:
 		StartColorUsePlayerColor: false
@@ -4392,7 +4439,7 @@
 		MaximumSpinSpeed: 40
 	-MapEditorData:
 	RevealOnDeath:
-		Duration: 60
+		Duration: 5
 		Radius: 4c0
 
 ^HelicopterHuskTD:
@@ -4499,7 +4546,7 @@
 		ShowOwnerRow: false
 	CrateCA:
 		Duration: 4500
-		TerrainTypes: Clear, Rough, Road, Ore, Beach, Tiberium, BlueTiberium, BlackTiberium, Water
+		TerrainTypes: Clear, Rough, Road, Ore, Beach, Tiberium, BlueTiberium, WhiteTiberium, BlackTiberium, Water
 	RenderSprites:
 		Palette: effect
 		Image: scrate
@@ -4806,9 +4853,13 @@
 		PauseOnCondition: being-warped
 		FacingTolerance: 0
 	DetectCloaked:
-		Range: 7c0
+		Range: 6c0
 		DetectionTypes: Mine
 	MineImmune:
+	UpdatesCount@EconomyDamage:
+		Type: EngineerKilled
+		LossType: EngineerLost
+		UpdateOn: Killed
 
 ^Viceroid:
 	Inherits@1: ^ExistsInWorld
@@ -4945,19 +4996,21 @@
 		Condition: global-multiqueue
 		Prerequisites: global.multiqueuescaled
 
-^ProductionOptimizer1:
-	FreeActor@ProductionOptimizer1:
-		Actor: optimized.production1
-	SpawnActorOnCapture@ProductionOptimizer1:
-		Actor: optimized.production1
-		Delay: 1
+^OptimizedProductionSD:
+	UpdatesCount@OptimizedProductionSD:
+		Type: OptimizedProductionSD
 
-^ProductionOptimizer2:
-	FreeActor@ProductionOptimizer2:
-		Actor: optimized.production2
-	SpawnActorOnCapture@ProductionOptimizer2:
-		Actor: optimized.production2
-		Delay: 1
+^OptimizedProductionRadar:
+	UpdatesCount@OptimizedProductionRadar:
+		Type: OptimizedProductionRadar
+
+^OptimizedProductionAlliedHQ:
+	UpdatesCount@OptimizedProductionAlliedHQ:
+		Type: OptimizedProductionAlliedHQ
+
+^OptimizedProductionTechCenter:
+	UpdatesCount@OptimizedProductionTechCenter:
+		Type: OptimizedProductionTechCenter
 
 ^ProducesBuildings:
 	Inherits@QUEUEUPDATER: ^QueueUpdater

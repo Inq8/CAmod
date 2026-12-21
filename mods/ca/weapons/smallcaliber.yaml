@@ -71,7 +71,7 @@ FLAK-23-AG:
 		Versus:
 			None: 100
 			Wood: 10
-			Light: 75
+			Light: 65
 			Heavy: 10
 			Concrete: 10
 			Brick: 20
@@ -257,11 +257,21 @@ GAU8:
 		Spread: 341
 		Damage: 1900
 		Versus:
-			None: 200
+			None: 130
 			Wood: 0
 			Light: 100
 			Heavy: 85
 			Concrete: 30
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath, AirToGround
+	Warhead@2Dam: HealthPercentageSpreadDamage
+		Damage: 25
+		Spread: 341
+		Versus:
+			None: 100
+			Wood: 0
+			Concrete: 0
+			Light: 0
+			Heavy: 0
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath, AirToGround
 	Warhead@2Smu: LeaveSmudge
 		SmudgeType: Scorch
@@ -273,6 +283,7 @@ GAU8.Building:
 	-Projectile:
 	-FirstBurstTargetOffset:
 	-FollowingBurstTargetOffset:
+	-Warhead@2Dam:
 	-Warhead@2Smu:
 	-Warhead@2Eff:
 	-Warhead@3EffWater:
@@ -574,7 +585,7 @@ M60mgIFV:
 
 M60mgMD:
 	Inherits: M60mgTD
-	ReloadDelay: 40
+	ReloadDelay: 50
 
 M60mgMD.Attached:
 	Range: 5c256
@@ -589,18 +600,11 @@ MGattG:
 		Spread: 128
 		Damage: 300
 		Versus:
-			None: 160
+			None: 260
 			Wood: 35
 			Concrete: 35
-			Light: 155
+			Light: 160
 			Heavy: 35
-	Warhead@PercDam: HealthPercentageDamage
-		Spread: 42
-		Damage: 6
-		Versus:
-			Light: 1
-		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
-		ValidTargets: Infantry
 	Warhead@2Eff: CreateEffect
 		Explosions: piff, piff2
 		Inaccuracy: 171
@@ -608,6 +612,11 @@ MGattG:
 		Delay: 2
 		Explosions: piff, piff2
 		Inaccuracy: 171
+
+MGattG.Yuri:
+	Inherits: MGattG
+	Warhead@1Dam: SpreadDamage
+		Damage: 280
 
 ^SnipeWeapon:
 	ReloadDelay: 80
@@ -885,7 +894,7 @@ SniperIFVGun:
 
 CommandoIFVGun:
 	Inherits: SMG
-	ReloadDelay: 12
+	ReloadDelay: 15
 	Burst: 3
 	BurstDelays: 2
 	Projectile: InstantHit
@@ -1095,8 +1104,12 @@ EnforcerShotgun:
 			Spread: 4c0
 			Falloff: 100, 33
 			FalloffBasis: DistanceFromSource
+		DamageFalloff@2:
+			Spread: 1c0
+			Falloff: 100, 66
+			FalloffBasis: DistanceFromCenterLine
 	Warhead@1Dam: SpreadDamage
-		Damage: 7000
+		Damage: 6250
 		Versus:
 			None: 100
 			Wood: 40
@@ -1110,6 +1123,8 @@ EnforcerIFVShotgun:
 	Inherits: EnforcerShotgun
 	Burst: 2
 	BurstDelays: 5
+	Warhead@1Dam: SpreadDamage
+		Damage: 5250
 
 ConfessorGun:
 	Inherits: M1Carbine

@@ -70,7 +70,7 @@
 		ChargeInterval: 7500
 		LifeTime: -1
 		Name: Veil of War
-		Description: Creates an expanding area of shroud, reducing the vision and weapon range of enemy units and defenses.
+		Description: Creates an expanding area of shroud, reducing the vision and weapon range of units and defenses.
 		LaunchSound: sscrambl.aud
 		SelectTargetSpeechNotification: SelectTarget
 		SelectTargetTextNotification: Select target.
@@ -786,7 +786,7 @@
 		ShowTargetCircle: true
 		TargetCircleColor: ffee00
 		TargetTintColor: ffee0033
-		PrioritizeByValue: true
+		PrioritizeBy: Value
 	GrantExternalConditionPowerCA@ATOMICAMMOIRAQ:
 		Prerequisites: ~player.iraq
 		OrderName: atomicammoiraq
@@ -817,7 +817,7 @@
 		ShowTargetCircle: true
 		TargetCircleColor: ffee00
 		TargetTintColor: ffee0033
-		PrioritizeByValue: true
+		PrioritizeBy: Value
 
 ^HeroesOfTheUnionPower:
 	GrantExternalConditionPowerCA@HEROESOFUNION:
@@ -832,7 +832,7 @@
 		ValidTargets: HeroOfUnionTargetable
 		Duration: 0
 		AllowMultiple: false
-		Description: Targeted basic infantry units become Heroes of the Union, significantly increasing their damage, speed, range and resilience.\n\nCan affect Rifle Infantry, Rocket Soldiers, Grenadiers and Flamethrowers.
+		Description: Targeted basic infantry units become Heroes of the Union, significantly increasing their damage, speed, range and resilience.\n\nCan affect Rifle Infantry, Rocket Soldiers, Grenadiers, Flamethrowers and Commissars.
 		Prerequisites: ~infantry.doctrine, playerxp.level2
 		OnFireSound: heroes.aud
 		SelectTargetSpeechNotification: SelectTarget
@@ -849,6 +849,9 @@
 		TargetTintColor: ff000040
 		ShowTargetCircle: true
 		TargetCircleColor: cc0000cc
+		PrioritizeBy: TargetTypes
+		TargetTypePriorityList: Commissar
+		TargetTypePriorityLimit: 1
 
 ^TankDropPower:
 	ParatroopersPowerCA@TankDrop:
@@ -2233,11 +2236,13 @@
 		TargetTintColor: 7e00f140
 
 ^SuppressionPower:
-	GrantExternalConditionPowerCA@SUPPRESSION:
-		PauseOnCondition: disabled || empdisable || being-warped
+	SpawnActorPowerCA@SUPPRESSION:
+		Actor: suppressionfield
 		OrderName: suppression
 		Icon: spresspower
+		Prerequisites: ~!player.collector
 		ChargeInterval: 4500
+		LifeTime: 600
 		Name: Suppression Field
 		Description: Applies a suppression field to the target area, slowing unit movement and rate of fire.
 		SelectTargetSpeechNotification: SelectTarget
@@ -2246,29 +2251,27 @@
 		BeginChargeSpeechNotification: SuppressionCharging
 		EndChargeSpeechNotification: SuppressionReady
 		EndChargeTextNotification: Suppression Field ready.
-		DisplayRadarPing: True
-		Range: 3c0
-		ShowTargetCircle: true
-		TargetTintColor: ff55ff33
-		TargetCircleColor: ff55ffcc
-		OnFireSound: suppression.aud
-		DisplayTimerRelationships: Ally, Neutral, Enemy
-		Prerequisites: ~!player.collector
-		SupportPowerPaletteOrder: 20
-		Condition: suppression
-		MaxAltitude: 4096
-		MinTargets: 1
-		ValidTargets: Ground, Air, AirSmall, Ship
-		ValidRelationships: Ally, Enemy, Neutral
-		Duration: 600
-		AllowMultiple: false
-		Cursor: ability
-		ExplosionWeapon: SuppressionField
-	GrantExternalConditionPowerCA@SUPPRESSIONSIPHON:
 		PauseOnCondition: disabled || empdisable || being-warped
+		DisplayRadarPing: True
+		Cursor: ability
+		AllowMultiple: false
+		TargetCircleRange: 5c0
+		TargetCircleColor: ff55ffcc
+		SupportPowerPaletteOrder: 20
+		EffectImage: empty
+		EffectSequence: idle
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		LaunchSound: suppression.aud
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+	SpawnActorPowerCA@SUPPRESSIONSIPHON:
+		Actor: suppressionfield
 		OrderName: suppressionsiphon
 		Icon: spresspower
+		Prerequisites: ~player.collector
 		ChargeInterval: 3750
+		LifeTime: 600
 		Name: Suppression Field
 		Description: Applies a suppression field to the target area, slowing unit movement and rate of fire.
 		SelectTargetSpeechNotification: SelectTarget
@@ -2277,24 +2280,20 @@
 		BeginChargeSpeechNotification: SuppressionCharging
 		EndChargeSpeechNotification: SuppressionReady
 		EndChargeTextNotification: Suppression Field ready.
+		PauseOnCondition: disabled || empdisable || being-warped
 		DisplayRadarPing: True
-		Range: 3c0
-		ShowTargetCircle: true
-		TargetTintColor: ff55ff33
-		TargetCircleColor: ff55ffcc
-		OnFireSound: suppression.aud
-		DisplayTimerRelationships: Ally, Neutral, Enemy
-		Prerequisites: ~player.collector
-		SupportPowerPaletteOrder: 20
-		Condition: suppression
-		MaxAltitude: 4096
-		MinTargets: 1
-		ValidTargets: Ground, Air, AirSmall, Ship
-		ValidRelationships: Ally, Enemy, Neutral
-		Duration: 660
-		AllowMultiple: false
 		Cursor: ability
-		ExplosionWeapon: SuppressionField
+		AllowMultiple: false
+		TargetCircleRange: 5c0
+		TargetCircleColor: ff55ffcc
+		SupportPowerPaletteOrder: 20
+		EffectImage: empty
+		EffectSequence: idle
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		LaunchSound: suppression.aud
+		DisplayTimerRelationships: Ally, Neutral, Enemy
 
 ^RiftPower:
 	DetonateWeaponPower@RiftGenerator:

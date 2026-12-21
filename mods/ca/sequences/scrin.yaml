@@ -1641,6 +1641,36 @@ shrw.destroyed:
 		UseClassicFacings: True
 		ZOffset: -512
 
+bshw:
+	Inherits: ^VehicleOverlays
+	idle:
+		Filename: bshw.shp
+		Facings: 32
+		UseClassicFacings: True
+	move:
+		Filename: bshw.shp
+		Start: 32
+		Facings: 32
+		Length: 2
+		Tick: 80
+		UseClassicFacings: True
+	muzzle:
+		Filename: scrinmuzz8.shp
+		BlendMode: Additive
+		IgnoreWorldTint: true
+		Length: 6
+		Facings: 16
+	icon:
+		Filename: bshwicon.shp
+
+bshw.destroyed:
+	Inherits: ^VehicleOverlays
+	idle:
+		Filename: bshw.shp
+		Facings: 32
+		UseClassicFacings: True
+		ZOffset: -512
+
 seek:
 	Inherits: ^VehicleOverlays
 	idle:
@@ -3501,11 +3531,20 @@ riftsm:
 		IgnoreWorldTint: true
 		Scale: 0.64
 	idle:
+	idle2:
+		Scale: 1
 	make:
+		Frames: 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+		Alpha: 0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72, 0.80, 0.88, 0.96
+	make2:
+		Scale: 1
 		Frames: 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
 		Alpha: 0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72, 0.80, 0.88, 0.96
 	die:
 		Alpha: 0.96, 0.92, 0.88, 0.84, 0.80, 0.76, 0.72, 0.68, 0.64, 0.60, 0.56, 0.52, 0.48, 0.44, 0.40, 0.36, 0.32, 0.28, 0.24, 0.20, 0.16, 0.12, 0.08, 0.04
+	die2:
+		Alpha: 0.96, 0.92, 0.88, 0.84, 0.80, 0.76, 0.72, 0.68, 0.64, 0.60, 0.56, 0.52, 0.48, 0.44, 0.40, 0.36, 0.32, 0.28, 0.24, 0.20, 0.16, 0.12, 0.08, 0.04
+		Scale: 1
 	dead:
 		Alpha: 0
 
@@ -3533,9 +3572,10 @@ buzz:
 		IgnoreWorldTint: true
 	idle:
 		Filename: buzz.shp
-		Tick: 60
 	make:
-		Filename: buzzmake.shp
+		Filename: buzz.shp
+		Frames: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
+		Alpha: 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22, 0.24, 0.26, 0.28, 0.30, 0.32, 0.34, 0.36, 0.38, 0.40, 0.42, 0.44, 0.46, 0.48, 0.50, 0.52, 0.54, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.72, 0.74, 0.76, 0.78, 0.80, 0.82, 0.84, 0.86, 0.88, 0.90, 0.92, 0.94, 0.96
 	die:
 		Filename: buzzmake.shp
 		Frames: 5, 4, 3, 2, 1, 0

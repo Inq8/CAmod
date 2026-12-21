@@ -58,11 +58,11 @@ end
 
 Squads = {
 	Main = {
-		Compositions = AdjustCompositionsForDifficulty(UnitCompositions.Soviet),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(2)),
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 40, Max = 80 }),
+		Compositions = AdjustCompositionsForDifficulty(UnitCompositions.Soviet),
 		FollowLeader = true,
 		AttackPaths = SovietAttackPaths,
-		Delay = AdjustDelayForDifficulty(DateTime.Minutes(1)),
 		ProducerActors = { Infantry = { SouthBarracks, NorthBarracks }, Vehicle = { SouthFactory, NorthFactory } },
 	},
 	Air = {
@@ -93,7 +93,7 @@ WorldLoaded = function()
 	AdjustPlayerStartingCashForDifficulty()
 	RemoveActorsBasedOnDifficultyTags()
 	InitUSSR()
-	SetupChurchMoneyCrates(Neutral)
+	SetupChurchMoneyCrates()
 
 	ObjectiveEliminateSoviets = Greece.AddObjective("Eliminate the Soviet presence.")
 	ObjectiveNeutralizeDomes = Greece.AddSecondaryObjective("Neutralize Soviet Radar Domes.")
@@ -135,12 +135,20 @@ WorldLoaded = function()
 	SovietDomes = USSR.GetActorsByType("dome")
 
 	Utils.Do(SovietDomes, function(d)
+		local objectiveToken = d.GrantCondition("is-objective")
 		Trigger.OnKilled(d, function(self, killer)
 			DomeDisabled(d)
 		end)
 		Trigger.OnInfiltrated(d, function(self, infiltrator)
 			if IsMissionPlayer(infiltrator.Owner) then
 				DomeDisabled(d)
+				d.RevokeCondition(objectiveToken)
+			end
+		end)
+		Trigger.OnCapture(d, function(self, captor, oldOwner, newOwner)
+			if IsMissionPlayer(newOwner) then
+				DomeDisabled(d)
+				d.RevokeCondition(objectiveToken)
 			end
 		end)
 	end)
@@ -397,7 +405,7 @@ DomeDisabled = function(d)
 
 	DomesDisabled[actorId] = true
 
-	if not d.IsDead then
+	if not d.IsDead and d.Owner == USSR then
 		d.GrantCondition("powerdown")
 	end
 

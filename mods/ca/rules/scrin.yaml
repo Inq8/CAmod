@@ -151,16 +151,6 @@ VEHICLES.SCRIN:
 		Sequence: shield
 		Palette: scrinshield-ignore-lighting-alpha50
 		RequiresCondition: shields-upgrade && shields-up
-	SpeedMultiplier@SHIELDWARP:
-		Modifier: 25
-		RequiresCondition: shield-warped
-	ExternalCondition@SHIELDWARP:
-		Condition: shield-warped
-	WithColoredOverlay@SHIELDWARP:
-		RequiresCondition: shield-warped
-		Color: 51aeda38
-	WithIdleOverlay@TEMPORAL:
-		RequiresCondition: being-warped || shield-warped
 
 ^MothershipRearmable:
 	Targetable@MothershipRearmable:
@@ -286,6 +276,12 @@ VEHICLES.SCRIN:
 		DischargeOnAttack: true
 		MaxTicksBeforeDischarge: 375
 		Instant: true
+	IssueOrderToBot:
+		RequiresCondition: hyper-upgrade && !being-warped && !empdisable && !berserk
+		OrderName: GrantTimedConditionOnDeploy
+		OrderTrigger: Attack
+		OrderChance: 50
+		OrderInterval: 605
 	WithPalettedOverlay@HYPERCHARGE:
 		RequiresCondition: hypercharged && !(empdisable || invulnerability || invisibility)
 		Palette: hypercharge
@@ -397,6 +393,11 @@ VEHICLES.SCRIN:
 	RenderSprites:
 		PlayerPalette: playerscrin
 
+^ScrinGroundTargetable:
+	Targetable@Scrin:
+		TargetTypes: Scrin
+		RequiresCondition: !parachute && !being-warped
+
 #
 # ---- Infantry
 #
@@ -404,6 +405,7 @@ VEHICLES.SCRIN:
 ^ScrinInfantry:
 	Inherits: ^Soldier
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Voiced:
 		VoiceSet: ScrinInfantryVoice
 	WithInfantryBody:
@@ -556,7 +558,7 @@ S3:
 	Inherits@SCRININFANTRY: ^ScrinInfantry
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMovePrioritizeAir
 	Inherits@BERSERK: ^Berserk
-	Inherits@HeroOfTheUnionTargetable: ^HeroOfTheUnionTargetable
+	Inherits@HeroOfTheUnionTargetableRocket: ^HeroOfTheUnionTargetableRocket
 	Inherits@Inspirable: ^Inspirable
 	Buildable:
 		Queue: InfantrySQ, InfantryMQ
@@ -588,12 +590,14 @@ S3:
 		LocalOffset: 150,0,400
 		PauseOnCondition: !ammo
 	Armament@Targeter:
+		Name: targeter
 		Weapon: DisintegratorBeamTargeter
 		LocalOffset: 150,0,400
 	Armament@BATF:
 		Name: batf
 		Weapon: DisintegratorBeamBATF
 	AttackFrontal:
+		Armaments: primary, secondary, targeter
 		PauseOnCondition: being-warped || blinded || reapersnare
 		FacingTolerance: 0
 	ProducibleWithLevel:
@@ -610,7 +614,9 @@ S3:
 		Delay: 30
 		Count: 1
 	WithInfantryBody:
-		DefaultAttackSequence: shoot
+		AttackSequences:
+			primary: shoot
+			secondary: shoot
 
 S4:
 	Inherits@SCRININFANTRY: ^ScrinInfantry
@@ -663,6 +669,16 @@ S4:
 		ConditionDuration: 15
 		ShowSelectionBarWhenFull: false
 		CircleColor: c8b8ed66
+	IssueOrderToBot:
+		OrderName: PortableChronoTeleport
+		OrderTrigger: Damage
+		RequiresCondition:  blink-upgrade && !being-warped && !reapersnare && !parachute && !berserk
+		OrderChance: 100
+		OrderInterval: 380
+		Range: 15c0
+		ValidTargets: Ground, Air
+		ValidRelationships: Ally
+		TargetDistance: Furthest
 	GrantConditionOnPrerequisite@BLINKPACKS:
 		Condition: blink-upgrade
 		Prerequisites: blink.upgrade
@@ -727,6 +743,16 @@ MRDR:
 		ConditionDuration: 15
 		ShowSelectionBarWhenFull: false
 		CircleColor: c8b8ed66
+	IssueOrderToBot:
+		OrderName: PortableChronoTeleport
+		OrderTrigger: Damage
+		RequiresCondition:  blink-upgrade && !being-warped && !reapersnare && !parachute && !berserk
+		OrderChance: 100
+		OrderInterval: 380
+		Range: 15c0
+		ValidTargets: Ground, Air
+		ValidRelationships: Ally
+		TargetDistance: Furthest
 	GrantConditionOnPrerequisite@BLINKPACKS:
 		Condition: blink-upgrade
 		Prerequisites: blink.upgrade
@@ -769,7 +795,7 @@ WCHR:
 		Name: Watcher
 	TooltipExtras:
 		Weaknesses: • Cannot deal damage
-		Attributes: • Can attach parasites to enemy vehicles & structures\n• Cloaked with increased vision when not moving\n• Detects cloaked ground units and spies\n• Applies multi-target suppression (Collector-73 only)\n• Special Ability: Teleport (with upgrade)
+		Attributes: • Can attach parasites to enemy vehicles & structures\n• Cloaked with increased vision when not moving\n• Detects cloaked ground units and spies\n• Applies suppression (Collector-73 only)\n• Special Ability: Teleport (with upgrade)
 	Health:
 		HP: 5000
 	UpdatesPlayerStatistics:
@@ -823,6 +849,16 @@ WCHR:
 		ConditionDuration: 3
 		ShowSelectionBarWhenFull: false
 		CircleColor: c8b8ed66
+	IssueOrderToBot:
+		OrderName: PortableChronoTeleport
+		OrderTrigger: Damage
+		RequiresCondition:  blink-upgrade && !being-warped && !reapersnare && !parachute && !berserk
+		OrderChance: 100
+		OrderInterval: 380
+		Range: 15c0
+		ValidTargets: Ground, Air
+		ValidRelationships: Ally
+		TargetDistance: Furthest
 	GrantConditionOnPrerequisite@BLINKPACKS:
 		Condition: blink-upgrade
 		Prerequisites: blink.upgrade
@@ -910,7 +946,7 @@ EVIS:
 		Strengths: • Strong vs Light Armor, Infantry
 		Weaknesses: • Weak vs Heavy Armor, Defenses\n• Cannot attack Aircraft
 	Health:
-		HP: 16000
+		HP: 17000
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Mobile:
@@ -1034,6 +1070,12 @@ STLK:
 		ChargingColor: 808080
 		DischargingColor: ffffff
 		Instant: true
+	IssueOrderToBot:
+		OrderName: GrantTimedConditionOnDeploy
+		RequiresCondition: !being-warped && !reapersnare && !parachute && !berserk
+		OrderTrigger: Periodically
+		OrderChance: 100
+		OrderInterval: 880
 	Cloak@NORMAL:
 		InitialDelay: 0
 		CloakDelay: 750
@@ -1220,6 +1262,7 @@ ARTI:
 
 GSCR:
 	Inherits: BRUT
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	RenderSprites:
 		Image: gscr
 		PlayerPalette: playerscrin
@@ -1249,6 +1292,7 @@ GSCR:
 
 GSCR.Mutating:
 	Inherits: BRUT.Mutating
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	SpawnActorOnDeath@GMUT:
 		Actor: gscr
 	RenderSprites:
@@ -1335,6 +1379,7 @@ MAST:
 		Offset: 0,0,511
 		Angle: 32
 		Width: 116
+		ValidRelationships: Ally, Enemy, Neutral
 	AttackFrontal:
 		PauseOnCondition: being-warped || blinded || reapersnare || parachute || !ammo
 		FacingTolerance: 0
@@ -1458,6 +1503,16 @@ MAST:
 		Behavior: SpawnAtSelfAndSlavesAndMoveToTarget
 		RequiresCondition: !being-warped && mspk-ammo
 		AmmoPool: mspk
+	IssueOrderToBot:
+		RequiresCondition:  !being-warped && mspk-ammo && !parachute && !reapersnare
+		OrderName: SpawnActorAbility
+		OrderTrigger: Attack
+		OrderChance: 100
+		OrderInterval: 80  ## When this trait is disabled, the countdown will stop
+		Range: 12c0
+		ValidTargets: Infantry, Vehicle
+		ValidRelationships: Enemy
+		TargetDistance: Random
 	AmmoPool@MindSpark:
 		Name: mspk
 		Ammo: 1
@@ -1477,6 +1532,7 @@ MAST:
 HARV.Scrin:
 	Inherits: HARV.TD
 	Inherits@SCRINVEHICLEVOICE: ^ScrinVehicleVoice
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Selectable:
 		DecorationBounds: 1792, 1792
 	RenderSprites:
@@ -1510,6 +1566,7 @@ HARV.Scrin:
 
 GUNW:
 	Inherits: ^Tank
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMovePrioritizeAir
 	Inherits@BERSERK: ^Berserk
@@ -1519,7 +1576,7 @@ GUNW:
 	Buildable:
 		Queue: VehicleSQ, VehicleMQ
 		BuildPaletteOrder: 60
-		Prerequisites: ~vehicles.scrin, ~!shrw.upgrade, ~techlevel.low
+		Prerequisites: ~vehicles.scrin, ~!shrw.upgrade, ~!bshw.upgrade, ~techlevel.low
 		Description: Durable light assault walker.
 		IconPalette: chrome
 	TooltipExtras:
@@ -1582,10 +1639,15 @@ GUNW:
 		RequiresCondition: travelerspeed
 		Modifier: 115
 	ReplacedInQueue:
-		Actors: shrw
+		Actors: shrw, bshw
 	Upgradeable@SHRW:
 		Type: shrw.upgrade
 		Actor: shrw
+		UpgradeAtActors: fix, rep, srep
+		BuildDuration: 100
+	Upgradeable@BSHW:
+		Type: bshw.upgrade
+		Actor: bshw
 		UpgradeAtActors: fix, rep, srep
 		BuildDuration: 100
 	Encyclopedia:
@@ -1602,7 +1664,7 @@ SHRW:
 	Armor:
 		Type: Light
 	Health:
-		HP: 36000
+		HP: 34000
 	Mobile:
 		Speed: 92
 		TurnSpeed: 36
@@ -1615,15 +1677,29 @@ SHRW:
 		LocalOffset: 690,92,0, 690,-92,0
 	Selectable:
 		Class: gunw
-	-GrantConditionOnFaction@TRAVELERSPEED:
-	-SpeedMultiplier@TRAVELERSPEED:
 	-ReplacedInQueue:
 	-Upgradeable@SHRW:
+
+BSHW:
+	Inherits: SHRW
+	Tooltip:
+		Name: Shard Walker
+	Buildable:
+		Prerequisites: ~vehicles.scrin, ~bshw.upgrade, ~techlevel.medium
+	Valued:
+		Cost: 700
+	Health:
+		HP: 42000
+	Armament@PRIMARY:
+		Weapon: BlueShardWalkerShards
+	Armament@SECONDARY:
+		Weapon: BlueShardWalkerShardsAA
 	EncyclopediaExtras:
 		Subfaction: reaper
 
 SEEK:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -1708,6 +1784,7 @@ SEEK:
 
 LACE:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -1796,6 +1873,7 @@ LACE:
 
 INTL:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -1914,7 +1992,7 @@ INTL:
 		TargetTypes: Water, Ship
 		RequiresCondition: onwater
 	DetectCloaked:
-		Range: 7c0
+		Range: 6c0
 		DetectionTypes: Mine
 		RequiresCondition: loaded-engi
 	-WithFacingSpriteBody@SHIELDS:
@@ -1957,6 +2035,7 @@ INTL.AI2:
 
 CORR:
 	Inherits: ^Tank
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -1979,8 +2058,9 @@ CORR:
 		Description: Medium-ranged anti-infantry/structure unit.
 		IconPalette: chrome
 	TooltipExtras:
-		Strengths: • Strong vs Infantry, Buildings, Light Armor
-		Weaknesses: • Weak vs Heavy Armor, Defenses\n• Cannot attack Aircraft\n• Has difficulty hitting moving targets
+		Strengths: • Strong vs Infantry, Buildings, Light Armor, Defenses
+		Weaknesses: • Weak vs Heavy Armor\n• Cannot attack Aircraft\n• Has difficulty hitting moving targets
+		Attributes: • Explosion on death heals friendly Scrin units
 	Mobile:
 		Speed: 72
 		TurnSpeed: 16
@@ -2043,6 +2123,7 @@ CORR:
 
 LCHR:
 	Inherits: ^Tank
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -2050,7 +2131,7 @@ LCHR:
 	Inherits@SLOWCRUSH: ^SlowedByCrushing
 	Inherits@SCRINVEHICLEVOICE: ^ScrinVehicleVoice
 	Valued:
-		Cost: 1000
+		Cost: 1100
 	Tooltip:
 		Name: Leecher
 	Selectable:
@@ -2064,8 +2145,8 @@ LCHR:
 		Description: Medium-ranged anti-infantry/structure unit.
 		IconPalette: chromes
 	TooltipExtras:
-		Strengths: • Strong vs Infantry, Buildings, Light Armor
-		Weaknesses: • Weak vs Heavy Armor, Defenses\n• Cannot attack Aircraft
+		Strengths: • Strong vs Infantry, Buildings, Light Armor, Defenses
+		Weaknesses: • Weak vs Heavy Armor\n• Cannot attack Aircraft
 		Attributes: • Regenerates health while dealing damage (without upgrade)\n• Disables power plants\n• Regenerates and heals allies when in coalescence form (with upgrade)\n• Special Ability: Coalescence (with upgrade)
 	Mobile:
 		Speed: 82
@@ -2134,6 +2215,9 @@ LCHR:
 
 LCHR.Orb:
 	Inherits@1: ^1x1Shape
+	Targetable@Scrin:
+		TargetTypes: Scrin
+		RequiresCondition: !being-warped
 	Inherits@2: ^SelectableSupportUnit
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@bounty: ^GlobalBounty
@@ -2172,9 +2256,11 @@ LCHR.Orb:
 	Immobile:
 		OccupiesSpace: true
 	PeriodicExplosion@init:
-		Weapon: LeecherOrbHealInit
+		Weapon: LeecherOrbInit
 	PeriodicExplosion@hot:
-		Weapon: LeecherOrbHeal
+		Weapon: LeecherOrb
+	ConvertsDamageToHealth:
+		DamagePercentConverted: 200
 	KillsSelf:
 		Delay: 0
 		RequiresCondition: resurrect
@@ -2222,6 +2308,7 @@ LCHR.Orb:
 
 STCR:
 	Inherits: ^Tank
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -2300,6 +2387,7 @@ STCR:
 
 DEVO:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@BERSERK: ^Berserk
@@ -2369,9 +2457,6 @@ DEVO:
 		PauseOnCondition: empdisable || being-warped || blinded
 		Armaments: primary, primary-charged
 	WithSpriteTurret:
-	ProductionCostMultiplier@REAPBONUS:
-		Multiplier: 90
-		Prerequisites: player.reaper
 	GrantConditionOnTerrain@ONWATER:
 		TerrainTypes: Water
 		Condition: onwater
@@ -2392,6 +2477,7 @@ DEVO:
 
 DARK:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -2409,7 +2495,7 @@ DARK:
 	TooltipExtras:
 		Strengths: • Strong vs Heavy Armor, Light Armor, Defenses
 		Weaknesses: • Weak vs Buildings, Infantry\n• Cannot attack Aircraft
-		Attributes: • Can traverse water\n• Damage scales with the max health of the target
+		Attributes: • Can traverse water\n• Damage scales with target's max health
 	Valued:
 		Cost: 1350
 	Tooltip:
@@ -2471,6 +2557,7 @@ DARK:
 
 RUIN:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -2577,6 +2664,7 @@ RUIN:
 
 ATMZ:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -2650,6 +2738,7 @@ ATMZ:
 
 TPOD:
 	Inherits: ^Tank
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@BERSERK: ^Berserk
@@ -2839,6 +2928,7 @@ RTPD:
 
 OBLT:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -2959,6 +3049,7 @@ OBLT:
 
 NULL:
 	Inherits: ^Vehicle
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -3034,6 +3125,7 @@ NULL:
 
 SMCV:
 	Inherits: ^Vehicle-NOUPG
+	Inherits@ScrinGroundTargetable: ^ScrinGroundTargetable
 	Inherits@ScrinUnitPalette: ^ScrinUnitPalette
 	Inherits@SELECTION: ^SelectableSupportUnit
 	Inherits@HOVERTRAIL: ^HoverTrail
@@ -3043,6 +3135,7 @@ SMCV:
 	Inherits@EconomyPolicyMcvSpeedBonus: ^EconomyPolicyMcvSpeedBonus
 	Inherits@HeavyArmor: ^HeavyArmor
 	Inherits@NodCovenantTarget: ^NodCovenantTarget
+	Inherits@EconomyDamage: ^MobileConstructionYard
 	Buildable:
 		Queue: VehicleSQ, VehicleMQ
 		BuildPaletteOrder: 602
@@ -3766,6 +3859,7 @@ PAC:
 		InstantRepair: true
 		SlaveDisposalOnKill: KillSlaves
 		SpawnAllAtOnce: false
+		EnterRange: 1c512
 		LoadedCondition: inva-loaded
 		RequiresCondition: !empdisable && !being-warped
 		MaxSlaveDistance: 9c0
@@ -4591,6 +4685,7 @@ SFAC:
 	Inherits@SHAPE: ^3x2Shape
 	Inherits@BOTI: ^BotFallbackInsurance
 	Inherits@BLD: ^ProducesBuildings
+	Inherits@EconomyDamage: ^MobileConstructionYard
 	Building:
 		Footprint: xxx xxx ===
 		Dimensions: 3,3
@@ -4727,10 +4822,8 @@ REAC:
 		Amount: 100
 	ScalePowerWithHealth:
 	Sellable:
-		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !discpowerdrain
+		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !powerdrain
 	ProvidesPrerequisite@buildingname:
-	UpdatesBuildOrder:
-		Limit: 2
 
 REA2:
 	Inherits: ^ScrinBuilding
@@ -4767,14 +4860,12 @@ REA2:
 	WithBuildingBib:
 	Power:
 		Amount: 200
-	Power@DiscPowerDrain:
+	Power@PowerDrain:
 		Amount: -400
 	ProvidesPrerequisite@buildingname:
 	ScalePowerWithHealth:
 	Sellable:
-		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !discpowerdrain
-	UpdatesBuildOrder:
-		Limit: 1
+		RequiresCondition: !build-incomplete && !c4 && !being-captured && !being-warped && !hacked && !powerdrain
 
 PROC.SCRIN:
 	Inherits: ^ScrinBuilding
@@ -5061,7 +5152,7 @@ NERV:
 	Inherits@STORMSPIKEPOWER: ^StormSpikePower
 	Inherits@BUZZERSWARMPOWER: ^BuzzerSwarmPower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer1: ^ProductionOptimizer1
+	Inherits@OptimizedProductionRadar: ^OptimizedProductionRadar
 	Buildable:
 		Queue: BuildingSQ, BuildingMQ
 		BuildPaletteOrder: 90
@@ -5163,7 +5254,7 @@ SCRT:
 	Inherits@IONSURGEPOWER: ^IonSurgePower
 	Inherits@GREATERCOALESCENCEPOWER: ^GreaterCoalescencePower
 	Inherits@TECHLOCKABLE: ^TechLockable
-	Inherits@ProductionOptimizer2: ^ProductionOptimizer2
+	Inherits@OptimizedProductionTechCenter: ^OptimizedProductionTechCenter
 	Inherits@OverlordsWrath: ^OverlordsWrathPower
 	Inherits@GatewayPower: ^GatewayPower
 	Inherits@AnathemaPower: ^AnathemaPower
@@ -5390,7 +5481,7 @@ SIGN:
 
 SREP:
 	Inherits: ^ScrinBuilding
-	Inherits@ProductionOptimizer1: ^ProductionOptimizer1
+	Inherits@OptimizedProductionSD: ^OptimizedProductionSD
 	HitShape:
 		TargetableOffsets: 840,0,0, 598,-640,0, 598,640,0, -1060,0,0, -768,-640,0, -768,640,0
 		Type: Polygon
@@ -6003,7 +6094,7 @@ SSPK:
 	Armor:
 		Type: Concrete
 	Building:
-		TerrainTypes: Clear,Road,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium
+		TerrainTypes: Clear,Road,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium
 		AllowPlacementOnResources: true
 		-BuildSounds:
 	SoundOnDamageTransition:
@@ -6050,7 +6141,7 @@ VSPK:
 		PlayerColorAlpha: 160
 	ConvertsResources:
 		Range: 8c0
-		ConvertFrom: Tiberium, BlueTiberium, Ore, Gems
+		ConvertFrom: Tiberium, BlueTiberium, WhiteTiberium, Ore, Gems
 		ConvertTo: BlackTiberium
 		Interval: 10
 		Amount: 1
@@ -6233,6 +6324,10 @@ BUZZ:
 		Type: CenterPosition
 	PeriodicExplosion:
 		Weapon: BuzzerVortex
+		RequiresCondition: !spawning
+	PeriodicExplosion@Burst:
+		Weapon: BuzzerVortexBurst
+		RequiresCondition: !spawning
 	WithSpriteBody:
 	HitShape:
 	KillsSelf:
@@ -6244,7 +6339,7 @@ BUZZ:
 		CanHover: True
 		Speed: 33
 		CruiseAltitude: 1
-		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
+		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
 	AmbientSound:
 		SoundFiles: buzzers-idle1.aud, buzzers-idle2.aud, buzzers-idle3.aud
 		Interval: 10
@@ -6259,6 +6354,7 @@ BUZZ:
 		ColorSource: Player
 		ValidRelationships: Ally, Enemy
 	WithMakeAnimation:
+		Condition: spawning
 	WithDeathAnimation:
 		UseDeathTypeSuffix: false
 		CrushedSequence: die
@@ -6276,8 +6372,12 @@ BUZZ:
 		Range: 1c256
 		Condition: blinded
 		ValidRelationships: Enemy, Neutral
+		RequiresCondition: !spawning
 	Targetable:
 		TargetTypes: BuzzerSwarm
+	SpeedMultiplier@Spawning:
+		RequiresCondition: spawning
+		Modifier: 0
 
 BUZZ.AI:
 	Inherits: BUZZ
@@ -6316,7 +6416,7 @@ MSPK:
 		CanHover: True
 		Speed: 46
 		CruiseAltitude: 1
-		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
+		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
 	KillsSelf:
 		Delay: 325
 	WithDeathAnimation:
@@ -6340,6 +6440,8 @@ MSPK:
 
 GRCL:
 	Inherits@1: ^ExistsInWorld
+	Targetable@Scrin:
+		TargetTypes: Scrin
 	Inherits@2: ^SpriteActor
 	Inherits@selection: ^SelectableCombatUnit
 	HiddenUnderFog:
@@ -6374,7 +6476,7 @@ GRCL:
 		CanHover: True
 		Speed: 33
 		CruiseAltitude: 1
-		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
+		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
 	Voiced:
 		VoiceSet: GiantScrinVoice
 	WithColoredSelectionBox@PLAYERBOX:
@@ -6454,6 +6556,7 @@ TBCL:
 ^RiftBase:
 	Interactable:
 		Bounds: 64, 64
+	SelectionDecorations:
 	ScriptTriggers:
 	RenderSprites:
 	WithSpriteBody:
@@ -6503,35 +6606,80 @@ RiftFade:
 	-PeriodicExplosion:
 	-AmbientSound:
 
-RiftMinor:
+DarkenerRift:
 	Inherits: ^RiftBase
 	EditorOnlyTooltip:
 		Name: (Minor Rift)
 	RenderSprites:
 		Image: riftsm
+	WithSpriteBody:
+		StartSequence: make
+		RequiresCondition: rift-intensity < 4
+	WithSpriteBody@Intensified:
+		Name: intensified
+		Sequence: idle2
+		RequiresCondition: rift-intensity >= 4
 	PeriodicExplosion:
-		Weapon: MiniRift
+		Weapon: DarkenerRift
+		ApplyModifiers: true
+		RequiresCondition: rift-intensity < 4
+	PeriodicExplosion@Intensified:
+		Weapon: DarkenerRift2
+		ApplyModifiers: true
+		RequiresCondition: rift-intensity >= 4
+	GrantTimedCondition@ActiveInitial:
+		Duration: 144
+		Condition: rift-active
 	KillsSelf:
-		Delay: 144
+		Delay: 0
+		RequiresCondition: !rift-active
+	ExternalCondition@Intensity:
+		Condition: rift-intensity
+		SourceCap: 1
+	ExternalCondition@Active:
+		Condition: rift-active
+	Targetable@DarkenerRift:
+		TargetTypes: DarkenerRift
+	FirepowerMultiplier@Intensity2:
+		Modifier: 200
+		RequiresCondition: rift-intensity == 2
+	FirepowerMultiplier@Intensity3:
+		Modifier: 300
+		RequiresCondition: rift-intensity == 3
+	FirepowerMultiplier@Intensity4:
+		Modifier: 400
+		RequiresCondition: rift-intensity >= 4
 	# required for spawning actor on death
 	Health:
 		HP: 1
-	WithSpriteBody:
-		StartSequence: make
 	SpawnActorOnDeath:
-		Actor: riftminorfade
+		Actor: darkenerriftfade
 		SkipMakeAnimations: false
+		RequiresCondition: rift-intensity < 4
+	SpawnActorOnDeath@Intensified:
+		Actor: darkenerriftfade2
+		SkipMakeAnimations: false
+		RequiresCondition: rift-intensity >= 4
 
-RiftMinorFade:
-	Inherits: RiftMinor
+DarkenerRiftFade:
+	Inherits: ^RiftBase
+	EditorOnlyTooltip:
+		Name: (Minor Rift)
+	RenderSprites:
+		Image: riftsm
 	WithSpriteBody:
 		Sequence: dead
 	WithMakeAnimation:
 		Sequence: die
 	KillsSelf:
 		Delay: 24
-	-SpawnActorOnDeath:
-	-PeriodicExplosion:
+
+DarkenerRiftFade2:
+	Inherits: DarkenerRiftFade
+	WithSpriteBody:
+		Sequence: dead
+	WithMakeAnimation:
+		Sequence: die2
 
 camera.resourcescan:
 	Inherits: ^CameraBase
@@ -6615,6 +6763,56 @@ IonSurgeFade:
 	-PeriodicExplosion:
 	-AmbientSound:
 	-WithRangeCircleCA@IonSurge:
+
+SuppressionField:
+	Inherits@DUMMY: ^InvisibleDummy
+	Immobile:
+		OccupiesSpace: false
+	BodyOrientation:
+		QuantizedFacings: 1
+	RenderSprites:
+		Image: empty
+	WithSpriteBody:
+	Interactable:
+		Bounds: 64, 64
+	WithOscillatingCircle@1:
+		Width: 2
+		StartRadius: 4c960
+		EndRadius: 5c64
+		Color: ff00ff60
+		Duration: 5
+		Visible: Always
+		FillColor: ff00ff10
+		ValidRelationships: Ally, Enemy, Neutral
+	WithOscillatingCircle@2:
+		Width: 2
+		StartRadius: 5c64
+		EndRadius: 4c960
+		Color: ff00ff40
+		Duration: 5
+		Visible: Always
+		ValidRelationships: Ally, Enemy, Neutral
+	WithOscillatingCircle@3:
+		Width: 2
+		StartRadius: 5c128
+		EndRadius: 4c896
+		Color: bb00ff60
+		Duration: 3
+		Visible: Always
+		ValidRelationships: Ally, Enemy, Neutral
+	WithRangeCircleCA:
+		Type: SuppressionField
+		Range: 5c0
+		Visible: Always
+		UsePlayerColor: true
+		PlayerColorAlpha: 224
+		ValidRelationships: Ally, Enemy, Neutral
+	ProximityExternalCondition@Suppression:
+		Range: 5c0
+		Condition: suppression
+		ValidRelationships: Ally, Enemy, Neutral
+	PeriodicExplosion:
+		Weapon: SuppressionField
 
 ^WormholeBase:
 	Inherits@1: ^ExistsInWorld

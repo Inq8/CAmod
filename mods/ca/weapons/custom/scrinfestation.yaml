@@ -54,6 +54,10 @@ BursterTargeting:
 BursterBeam:
 	Range: 3c512
 
+BursterExplode:
+	Warhead@1Dam: SpreadDamage
+		Falloff: 1000, 368, 135, 50, 0
+
 RuinerCannon:
 	Projectile: Bullet
 		Speed: 150
@@ -70,7 +74,7 @@ RiftCannon:
 		Versus:
 			None: 0
 
-MiniRift:
+DarkenerRift:
 	Warhead@1Dam: SpreadDamage
 		Spread: 512
 		Delay: 75
@@ -87,6 +91,7 @@ GunWalkerZap:
 CorrupterSpew:
 	Projectile: Bullet
 		Blockable: true
+		Speed: 110
 	Warhead@1Dam: SpreadDamage
 		Versus:
 			None: 450
@@ -117,3 +122,10 @@ BruteAttack:
 			Heavy: 75
 			Concrete: 35
 			Wood: 25
+
+ObliteratorBolt:
+	Projectile: LinearPulse
+		Speed: 384
+	Warhead@1Dam: SpreadDamage
+		Versus:
+			None: 100

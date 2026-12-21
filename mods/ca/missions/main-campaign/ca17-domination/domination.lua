@@ -73,6 +73,7 @@ WorldLoaded = function()
 	InitNod()
 
 	ObjectiveStealCodes = USSR.AddObjective("Steal Nod cyborg encryption codes.")
+	CyberneticsLabObjectiveToken = CyberneticsLab.GrantCondition("is-objective")
 
 	if Difficulty == "easy" then
 		StartLightTank.Destroy()
@@ -168,7 +169,10 @@ WorldLoaded = function()
 	Trigger.OnInfiltrated(CyberneticsLab, function(self, infiltrator)
 		Actor.Create("cyborgsdecrypted", true, { Owner = Nod })
 		ObjectiveDestroyTemple = USSR.AddObjective("Locate and destroy the Temple of Nod.")
+		TempleOfNod.GrantCondition("is-objective")
+
 		USSR.MarkCompletedObjective(ObjectiveStealCodes)
+		CyberneticsLab.RevokeCondition(CyberneticsLabObjectiveToken)
 
 		if TempleOfNod.IsDead then
 			USSR.MarkCompletedObjective(ObjectiveDestroyTemple)
@@ -382,10 +386,10 @@ end
 RespawnTrigger = function(a)
 	Trigger.OnKilled(a, function(self, killer)
 		if a.Type == "yuri" then
-			message = "Yuri has used his tremendous psionic power to cheat death. He will return in 20 seconds."
+			message = "Yuri has used his tremendous psionic power to cheat death. He will return in 15 seconds."
 			USSR.MarkFailedObjective(ObjectiveKeepYuriAlive)
 		else
-			message = "Yuri has used his tremendous psionic power to save the Thief from death. He will return in 20 seconds."
+			message = "Yuri has used his tremendous psionic power to save the Thief from death. He will return in 15 seconds."
 		end
 
 		Notification(message)
@@ -403,9 +407,9 @@ RespawnTrigger = function(a)
 			RespawnFlare = Actor.Create("flare", true, { Owner = a.Owner, Location = respawnLocation })
 		end
 
-		Beacon.New(a.Owner, Map.CenterOfCell(respawnLocation), DateTime.Seconds(20))
+		Beacon.New(a.Owner, Map.CenterOfCell(respawnLocation), DateTime.Seconds(15))
 
-		Trigger.AfterDelay(DateTime.Seconds(20), function()
+		Trigger.AfterDelay(DateTime.Seconds(15), function()
 			local respawnedActor = Actor.Create(a.Type, true, { Owner = a.Owner, Location = respawnLocation })
 			Media.PlaySpeechNotification(a.Owner, "ReinforcementsArrived")
 			Beacon.New(a.Owner, Map.CenterOfCell(respawnLocation))

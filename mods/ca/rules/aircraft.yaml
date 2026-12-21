@@ -1689,6 +1689,8 @@ A10.SW:
 		Prerequisites: afld.gdi, ~aircraft.gdi, ~sidewinders.upgrade, ~techlevel.medium
 		Description: Attack aircraft armed with incendiary bombs and air-to-air missiles.
 		BuildPaletteOrder: 42
+	Tooltip:
+		Name: Sidewinder Warthog
 	TooltipExtras:
 		Strengths: • Strong vs Buildings, Infantry, Light Armor, Aircraft
 		Weaknesses: • Weak vs Heavy Armor, Defenses
@@ -1756,6 +1758,8 @@ A10.GAU:
 		Prerequisites: afld.gdi, ~aircraft.gdi, ~avenger.upgrade, ~techlevel.medium
 		Description: Attack aircraft armed with a rotary cannon and rockets.
 		BuildPaletteOrder: 42
+	Tooltip:
+		Name: Avenger Warthog
 	TooltipExtras:
 		Strengths: • Strong vs Buildings, Infantry, Light Armor
 		Weaknesses: • Cannot attack Aircraft
@@ -3400,6 +3404,8 @@ SCRN:
 		DecorationBounds: 1536, 1194
 	Voiced:
 		VoiceSet: ScrinVoice
+	DeathSounds:
+		VolumeMultiplier: 4
 	ProducibleWithLevel:
 		Prerequisites: aircraft.upgraded
 	WithProductionIconOverlay:
@@ -3601,7 +3607,7 @@ POD:
 		MaximumPitch: 110
 		VTOL: true
 		Repulsable: False
-		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
+		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Beach,Bridge,Tunnel,Ford
 	HiddenUnderFog:
 		Type: CenterPosition
 	ClassicFacingBodyOrientation:

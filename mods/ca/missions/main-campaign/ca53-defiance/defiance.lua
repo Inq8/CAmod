@@ -68,17 +68,17 @@ IronCurtainEnabledDelay = {
 DominatorStartTime = {
 	easy = DateTime.Minutes(13),
 	normal = DateTime.Minutes(11),
-	hard = DateTime.Minutes(9),
-	vhard = DateTime.Minutes(7),
-	brutal = DateTime.Minutes(5)
+	hard = DateTime.Minutes(10),
+	vhard = DateTime.Minutes(9),
+	brutal = DateTime.Minutes(8)
 }
 
 DominatorInterval = {
-	easy = DateTime.Minutes(7),
-	normal = DateTime.Minutes(6),
-	hard = DateTime.Minutes(5),
-	vhard = DateTime.Minutes(4),
-	brutal = DateTime.Minutes(3) + DateTime.Seconds(20)
+	easy = DateTime.Minutes(9),
+	normal = DateTime.Minutes(8),
+	hard = DateTime.Minutes(7),
+	vhard = DateTime.Minutes(6),
+	brutal = DateTime.Minutes(5)
 }
 
 DominatorRevealDelay = {
@@ -92,8 +92,8 @@ DominatorRevealDelay = {
 UnitCompositions.Soviet = Utils.Concat(UnitCompositions.Soviet, {
 	{
 		Infantry = { "brut", "brut", "brut", "brut", "brut", "brut", "brut", "brut", "brut" },
-		Vehicles = { "btr.yuri.ai", "btr.yuri.ai", "3tnk.yuri", "3tnk.yuri", "3tnk.yuri", "3tnk.yuri", "3tnk.yuri", "v2rl" },
-		MinTime = DateTime.Minutes(10),
+		Vehicles = { "btr.yuri.ai", "btr.yuri.ai", "3tnk.yuri", "3tnk.yuri", "3tnk.yuri", "3tnk.yuri", "v2rl" },
+		MinTime = DateTime.Minutes(15),
 	},
 	{
 		Infantry = { },
@@ -104,7 +104,7 @@ UnitCompositions.Soviet = Utils.Concat(UnitCompositions.Soviet, {
 	{
 		Infantry = { "brut", "brut", "brut", "yuri", "e1", "e1", "e1", "e1", "e1", "e1", "e1", "e3", "e3", "e3" },
 		Vehicles = { "3tnk.yuri", "3tnk.yuri", "3tnk.yuri", "btr.yuri.ai", "btr.yuri.ai" },
-		MinTime = DateTime.Minutes(16),
+		MinTime = DateTime.Minutes(17),
 		IsSpecial = true,
 	}
 })
@@ -119,21 +119,30 @@ RecalculateSquad = function(squad)
 		return a.Owner == USSR and (a.Type == "weap" or a.Type == "barr")
 	end)
 
+	local northFactories = Utils.Where(northProducers, function(a) return a.Type == "weap" end)
+	local northBarracks = Utils.Where(northProducers, function(a) return a.Type == "barr"end)
+
 	local eastProducers = Map.ActorsInBox(EastProdTopLeft.CenterPosition, EastProdBottomRight.CenterPosition, function(a)
 		return a.Owner == USSR and (a.Type == "weap" or a.Type == "barr")
 	end)
+
+	local eastFactories = Utils.Where(eastProducers, function(a) return a.Type == "weap" end)
+	local eastBarracks = Utils.Where(eastProducers, function(a) return a.Type == "barr" end)
 
 	local westProducers = Map.ActorsInBox(WestProdTopLeft.CenterPosition, WestProdBottomRight.CenterPosition, function(a)
 		return a.Owner == USSR and (a.Type == "weap" or a.Type == "barr")
 	end)
 
-	if #northProducers > 0 then
+	local westFactories = Utils.Where(westProducers, function(a) return a.Type == "weap" end)
+	local westBarracks = Utils.Where(westProducers, function(a) return a.Type == "barr" end)
+
+	if #northFactories > 0 and #northBarracks > 0 then
 		table.insert(activeBases, "North")
 	end
-	if #eastProducers > 0 then
+	if #eastFactories > 0 and #eastBarracks > 0 then
 		table.insert(activeBases, "East")
 	end
-	if #westProducers > 0 then
+	if #westFactories > 0 and #westBarracks > 0 then
 		table.insert(activeBases, "West")
 	end
 
@@ -141,19 +150,30 @@ RecalculateSquad = function(squad)
 		local selectedBase = Utils.Random(activeBases)
 
 		if selectedBase == "North" then
-			squad.ProducerActors = { Infantry = { SovietNorthBarracks1, SovietNorthBarracks2 }, Vehicles = { SovietNorthFactory1, SovietNorthFactory2 } }
+			squad.ProducerActors = { Infantry = northBarracks, Vehicles = northFactories }
 			squad.AttackPaths = NorthAttackPaths
 		elseif selectedBase == "East" then
-			squad.ProducerActors = { Infantry = { SovietEastBarracks1, SovietEastBarracks2 }, Vehicles = { SovietEastFactory1, SovietEastFactory2 } }
+			squad.ProducerActors = { Infantry = eastBarracks, Vehicles = eastFactories }
 			squad.AttackPaths = EastAttackPaths
 		elseif selectedBase == "West" then
-			squad.ProducerActors = { Infantry = { SovietWestBarracks1 }, Vehicles = { SovietWestFactory1 } }
+			squad.ProducerActors = { Infantry = westBarracks, Vehicles = westFactories }
 			squad.AttackPaths = WestAttackPaths
 		end
 	else
 		squad.ProducerActors = nil
 		squad.AttackPaths = nil
 	end
+end
+
+DominatorRefresh = function(a)
+	Trigger.AfterDelay(DateTime.Seconds(30), function()
+		if not a.IsDead then
+			a.Stop()
+			Trigger.ClearAll(a)
+			AssaultPlayerBaseOrHunt(a)
+			DominatorRefresh(a)
+		end
+	end)
 end
 
 Squads = {
@@ -167,7 +187,7 @@ Squads = {
 		AfterSendSquad = RecalculateSquad
 	},
 	Nod = {
-		Delay = AdjustDelayForDifficulty(DateTime.Minutes(4)),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(5)),
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 20 }),
 		DispatchDelay = DateTime.Seconds(15),
 		FollowLeader = true,
@@ -181,13 +201,13 @@ Squads = {
 	},
 	AirFleetKillers = {
 		ActiveCondition = function(squad)
-			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			return #scrinFleet > AirFleetKillersThreshold[Difficulty]
 		end,
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 30, Max = 30 }),
 		Compositions = function(squad)
 			local migs = { "mig" }
-			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			for i = 1, math.min(numFleetShips, MaxFleetKillers[Difficulty]) do
 				table.insert(migs, "mig")
 			end
@@ -210,7 +230,7 @@ Squads = {
 		end
 	},
 	Discs = {
-		Delay = AdjustAirDelayForDifficulty(DateTime.Minutes(13)),
+		Delay = AdjustAirDelayForDifficulty(DateTime.Minutes(16)),
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 7, Max = 20 }),
 		Compositions = {
 			easy = {
@@ -243,12 +263,31 @@ Squads = {
 	Dominators = {
 		Delay = DominatorStartTime,
 		Interval = DominatorInterval,
-		ProducerActors = { Vehicles = { SovietNorthFactory1, SovietNorthFactory2 } },
 		Compositions = {
 			{ Vehicles = { "domi" } }
 		},
-		AttackPaths = NorthAttackPaths,
-		AfterSendSquad = RecalculateSquad
+		RandomProducerActor = true,
+		ProducerActors = function(queue)
+			local factories = USSR.GetActorsByTypes({ "weap" })
+			local safeFactories = {}
+			for _, factory in pairs(factories) do
+				local enemiesNearFactory = Map.ActorsInCircle(factory.CenterPosition, WDist.FromCells(12), function(a)
+					return IsGroundHunterUnit(a) and IsMissionPlayer(a.Owner)
+				end)
+				if #enemiesNearFactory == 0 then
+					table.insert(safeFactories, factory)
+				end
+			end
+			if #safeFactories == 0 then
+				return nil
+			end
+			return safeFactories
+		end,
+		AfterSendSquad = function(squad)
+			Utils.Do(squad.SentUnits, function(a)
+				DominatorRefresh(a)
+			end)
+		end
 	}
 }
 
@@ -279,7 +318,7 @@ WorldLoaded = function()
 
 	local nodStructures = Utils.Where(Nod.GetActors(), function(a) return a.HasProperty("StartBuildingRepairs") end)
 	Trigger.OnAnyKilled(nodStructures, function(self)
-		NodStructureDestroyed = true
+		ScrinRebels.MarkFailedObjective(ObjectiveDestroyNoNodStructures)
 	end)
 
 	Trigger.OnAnyProduction(function(producer, produced, productionType)
@@ -340,10 +379,11 @@ end
 OncePerSecondChecks = function()
 	if DateTime.GameTime > 1 and DateTime.GameTime % 25 == 0 then
         USSR.Resources = USSR.ResourceCapacity - 500
+        Nod.Resources = Nod.ResourceCapacity - 500
 
 		if not PlayerHasBuildings(USSR) then
 			ScrinRebels.MarkCompletedObjective(ObjectiveDestroySoviets)
-			if not NodStructureDestroyed then
+			if not ScrinRebels.IsObjectiveFailed(ObjectiveDestroyNoNodStructures) then
 				ScrinRebels.MarkCompletedObjective(ObjectiveDestroyNoNodStructures)
 			end
 		end
@@ -389,7 +429,7 @@ InitUSSR = function()
 	end
 
 	if Difficulty ~= "easy" then
-		InitAirAttackSquad(Squads.AirFleetKillers, USSR, MissionPlayers, { "pac", "deva" })
+		InitAirAttackSquad(Squads.AirFleetKillers, USSR, MissionPlayers, { "pac", "deva", "mshp" })
 	end
 
 	if Difficulty ~= "easy" then
@@ -414,4 +454,10 @@ InitNod = function()
 	SetupUnitDefenders(Nod)
 
 	InitAttackSquad(Squads.Nod, Nod)
+
+	local groundUnitProducers = Nod.GetActorsByTypes({ "hand", "airs" })
+
+	Trigger.OnAllKilledOrCaptured(groundUnitProducers, function()
+		Squads.Yuri.AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 40, Max = 80 })
+	end)
 end

@@ -607,10 +607,17 @@ OILB:
 	CapturableProgressBar:
 	CapturableProgressBlink:
 	InstantlyRepairable:
-	CashTrickler:
+	CashTricklerCA:
 		Interval: 375
 		Amount: 125
+		Type: Oil
 		RequiresCondition: enabled
+	CashTricklerCAMultiplier@EconomyPolicy2:
+		Modifier: 120
+		RequiresCondition: economy-policy2
+	GrantConditionOnPrerequisite@EconomyPolicy2:
+		Condition: economy-policy2
+		Prerequisites: economy.policy, influence.level2
 	GrantPeriodicCondition@Tick:
 		ActiveDuration: 1
 		CooldownDuration: 374
@@ -639,6 +646,13 @@ OILB:
 		Actor: OILB.Husk
 		OwnerType: InternalName
 	UpdatesDerrickCount:
+	UpdatesCount@OilsCaptured:
+		Type: OilCaptured
+		UpdateOn: Captured
+		ValidRelationships: Neutral, Enemy
+	UpdatesCount@OilsLost:
+		LossType: OilLost
+		UpdateOn: Killed, Captured
 	AppearsOnMapPreview:
 	GrantConditionOnCombatantOwner:
 		Condition: enabled
@@ -656,11 +670,13 @@ OILB:
 		RequiresCondition: damaged
 	GrantConditionIfOwnerIsNeutral:
 		Condition: is-neutral
-	GivesCashOnCapture@defloration:
+	GivesCashOnCaptureCA@defloration:
 		Amount: 400
+		Type: Oil
 		RequiresCondition: !has-been-captured
-	GivesCashOnCapture@subsequent:
+	GivesCashOnCaptureCA@subsequent:
 		Amount: 125
+		Type: Oil
 		RequiresCondition: has-been-captured
 	GrantDelayedCondition:
 		Delay: 1

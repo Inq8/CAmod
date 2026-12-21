@@ -11,12 +11,14 @@
 
 using System.Linq;
 using OpenRA.GameRules;
+using OpenRA.Mods.CA.Projectiles;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Warheads
 {
-	[Desc("Grant an external condition to hit actors.")]
+	[Desc("Grant an external condition to hit actors.",
+		"Rectangle and trapezoid LinearPulse impacts affect only the selected actor, not nearby actors.")]
 	public class GrantExternalConditionCAWarhead : Warhead
 	{
 		[FieldLoader.Require]
@@ -40,14 +42,16 @@ namespace OpenRA.Mods.Common.Warheads
 				return;
 
 			var rangeLimit = Range > RangeLimit ? Range : RangeLimit;
-			var actors = firedBy.World.FindActorsInCircle(target.CenterPosition, rangeLimit);
+			var directActorImpact = target.Type == TargetType.Actor;
+			var actors = directActorImpact ? new[] { target.Actor } :
+				firedBy.World.FindActorsInCircle(target.CenterPosition, rangeLimit);
 
 			foreach (var a in actors)
 			{
 				if (!IsValidAgainst(a, firedBy))
 					continue;
 
-				if (HitShapeCheck)
+				if (HitShapeCheck && !directActorImpact)
 				{
 					HitShape closestActiveShape = null;
 					var closestDistance = int.MaxValue;

@@ -48,10 +48,10 @@ NavalDropPaths = {
 
 -- Other Variables
 
-HaloDropStart = AdjustDelayForDifficulty(DateTime.Minutes(15))
-HaloDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 12, Max = 24, RampDuration = DateTime.Minutes(5) })
-NavalDropStart = AdjustDelayForDifficulty(DateTime.Minutes(17))
-NavalDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 6, Max = 14, RampDuration = DateTime.Minutes(5) })
+HaloDropStart = AdjustDelayForDifficulty(DateTime.Minutes(16))
+HaloDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 6, Max = 18, RampDuration = DateTime.Minutes(8) })
+NavalDropStart = AdjustDelayForDifficulty(DateTime.Minutes(18))
+NavalDropAttackValue = AdjustAttackValuesForDifficulty({ Min = 6, Max = 14, RampDuration = DateTime.Minutes(8) })
 
 HoldOutTime = {
 	easy = DateTime.Minutes(7),
@@ -65,16 +65,16 @@ HoldOutTime = {
 
 Squads = {
 	Main = {
-		Delay = AdjustDelayForDifficulty(DateTime.Seconds(80)),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 26, Max = 32, RampDuration = DateTime.Minutes(14) }),
+		Delay = AdjustDelayForDifficulty(MinutesAndSeconds(1, 30)),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 26, Max = 32 }),
 		FollowLeader = true,
 		ProducerActors = { Infantry = { SovietMainBarracks1, SovietMainBarracks2 }, Vehicles = { SovietMainFactory1, SovietMainFactory2 } },
 		Compositions = AdjustCompositionsForDifficulty(UnitCompositions.Soviet),
 		AttackPaths = SovietMainAttackPaths,
 	},
 	Northern = {
-		Delay = AdjustDelayForDifficulty(DateTime.Seconds(60)),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 24, RampDuration = DateTime.Minutes(14) }),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(1)),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 24 }),
 		FollowLeader = true,
 		ProducerActors = { Infantry = { SovietNorthBarracks1, SovietNorthBarracks2 }, Vehicles = { SovietNorthFactory } },
 		Compositions = {
@@ -96,8 +96,8 @@ Squads = {
 					Vehicles = { "3tnk", "btr.ai", "3tnk" }
 				}
 			},
-			vhard = AdjustCompositionsForDifficulty(UnitCompositions.Soviet),
-			brutal = AdjustCompositionsForDifficulty(UnitCompositions.Soviet)
+			vhard = AdjustCompositionsForDifficulty(UnitCompositions.Soviet, "hard"),
+			brutal = AdjustCompositionsForDifficulty(UnitCompositions.Soviet, "vhard")
 		},
 		AttackPaths = SovietNorthernAttackPaths
 	},
@@ -166,6 +166,7 @@ WorldLoaded = function()
 	TimerTicks = 0
 	GDICommanderAlive = true
 	Camera.Position = PlayerStart.CenterPosition
+	SovietPrison.GrantCondition("is-objective")
 
 	InitObjectives(Greece)
 	AdjustPlayerStartingCashForDifficulty()
@@ -287,6 +288,7 @@ WorldLoaded = function()
 		end
 	end)
 
+	SetupChurchMoneyCrates()
 	SetupReveals({ EntranceReveal1, EntranceReveal2, EntranceReveal3, EntranceReveal4 })
 	AfterWorldLoaded()
 end

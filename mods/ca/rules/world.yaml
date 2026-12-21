@@ -24,6 +24,7 @@
 			Gems: 80
 			Tiberium: 70
 			BlueTiberium: 70
+			WhiteTiberium: 70
 			BlackTiberium: 70
 			Beach: 80
 	Locomotor@JUMPJET:
@@ -40,6 +41,7 @@
 			Gems: 100
 			Tiberium: 100
 			BlueTiberium: 100
+			WhiteTiberium: 100
 			BlackTiberium: 100
 			Beach: 100
 			Water: 100
@@ -61,6 +63,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 50
 	Locomotor@HEAVYWHEELED:
@@ -76,6 +79,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 45
 	Locomotor@LIGHTTRACKED:
@@ -91,6 +95,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 88
 	Locomotor@TRACKED:
@@ -106,6 +111,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 88
 	Locomotor@HEAVYTRACKED:
@@ -121,6 +127,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 88
 	Locomotor@SHEAVYTRACKED:
@@ -136,6 +143,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 88
 	Locomotor@NAVAL:
@@ -168,6 +176,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 88
 			Water: 100
@@ -185,6 +194,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 88
 			Water: 70
@@ -202,6 +212,7 @@
 			Gems: 88
 			Tiberium: 88
 			BlueTiberium: 88
+			WhiteTiberium: 88
 			BlackTiberium: 88
 			Beach: 88
 			Water: 35
@@ -219,6 +230,7 @@
 			Gems: 100
 			Tiberium: 100
 			BlueTiberium: 100
+			WhiteTiberium: 100
 			BlackTiberium: 100
 			Beach: 100
 			Tunnel: 100
@@ -244,6 +256,7 @@
 			Gems: 80
 			Tiberium: 70
 			BlueTiberium: 70
+			WhiteTiberium: 70
 			BlackTiberium: 70
 			Beach: 80
 			Water: 50
@@ -263,6 +276,7 @@
 		InternalName: allies
 		Side: Allies
 		Selectable: False
+		Description: faction-allies.description
 	Faction@1:
 		Name: faction-england.name
 		InternalName: england
@@ -288,6 +302,7 @@
 		InternalName: soviet
 		Side: Soviet
 		Selectable: False
+		Description: faction-soviet.description
 	Faction@5:
 		Name: faction-russia.name
 		InternalName: russia
@@ -313,6 +328,7 @@
 		InternalName: gdi
 		Side: GDI
 		Selectable: False
+		Description: faction-gdi.description
 	Faction@9:
 		Name: faction-talon.name
 		InternalName: talon
@@ -338,6 +354,7 @@
 		InternalName: nod
 		Side: Nod
 		Selectable: False
+		Description: faction-nod.description
 	Faction@13:
 		Name: faction-blackh.name
 		InternalName: blackh
@@ -363,6 +380,7 @@
 		InternalName: scrin
 		Side: Scrin
 		Selectable: False
+		Description: faction-scrin.description
 	Faction@17:
 		Name: faction-reaper.name
 		InternalName: reaper
@@ -431,6 +449,10 @@
 				Sequences: bti1,bti2,bti3,bti4,bti5,bti6,bti7,bti8,bti9,bti10,bti11,bti12
 				Palette: bluetiberium
 				Name: Azure Tiberium
+			WhiteTiberium:
+				Sequences: bti1,bti2,bti3,bti4,bti5,bti6,bti7,bti8,bti9,bti10,bti11,bti12
+				Palette: whitetiberium
+				Name: Purified Tiberium
 			BlackTiberium:
 				Sequences: bti1,bti2,bti3,bti4,bti5,bti6,bti7,bti8,bti9,bti10,bti11,bti12
 				Palette: blacktiberium
@@ -515,6 +537,11 @@ World:
 				TerrainType: BlueTiberium
 				AllowedTerrainTypes: Clear, Road
 				MaxDensity: 8
+			WhiteTiberium:
+				ResourceIndex: 6
+				TerrainType: WhiteTiberium
+				AllowedTerrainTypes: Clear, Road
+				MaxDensity: 12
 			BlackTiberium:
 				ResourceIndex: 5
 				TerrainType: BlackTiberium
@@ -740,6 +767,11 @@ EditorWorld:
 			BlueTiberium:
 				ResourceIndex: 4
 				TerrainType: BlueTiberium
+				AllowedTerrainTypes: Clear, Road
+				MaxDensity: 8
+			WhiteTiberium:
+				ResourceIndex: 6
+				TerrainType: WhiteTiberium
 				AllowedTerrainTypes: Clear, Road
 				MaxDensity: 8
 			BlackTiberium:

@@ -89,7 +89,7 @@ ChemballLauncher:
 
 FireballGun:
 	Inherits: FireballLauncher
-	Range: 4c275
+	Range: 4c256
 	ReloadDelay: 40
 	Projectile: BulletCA
 		Speed: 140
@@ -255,16 +255,7 @@ BigFlamerTD:
 		Versus:
 			Wood: 105
 			Light: 85
-			Concrete: 45
-
-BigFlamerTD.Decoy:
-	Inherits: BigFlamerTD
-	Projectile: LinearPulse
-		-SmudgeType:
-		-DamageFalloff@1:
-		-DamageFalloff@2:
-	Warhead@1Dam: SpreadDamage
-		Damage: 0
+			Concrete: 75
 
 FlamerTDBATF:
 	Inherits: BigFlamerTD
@@ -306,15 +297,6 @@ HeavyFlameTankFlamer:
 	Warhead@1Dam: SpreadDamage
 		Damage: 1140
 
-HeavyFlameTankFlamer.Decoy:
-	Inherits: HeavyFlameTankFlamer
-	Projectile: LinearPulse
-		-SmudgeType:
-		-DamageFalloff@1:
-		-DamageFalloff@2:
-	Warhead@1Dam: SpreadDamage
-		Damage: 0
-
 HeavyFlameTankFlamer.UPG:
 	Inherits: HeavyFlameTankFlamer
 	ReloadDelay: 95
@@ -328,15 +310,6 @@ HeavyFlameTankFlamer.UPG:
 		Versus:
 			Heavy: 70
 			Concrete: 90
-
-HeavyFlameTankFlamer.UPG.Decoy:
-	Inherits: HeavyFlameTankFlamer.UPG
-	Projectile: LinearPulse
-		-SmudgeType:
-		-DamageFalloff@1:
-		-DamageFalloff@2:
-	Warhead@1Dam: SpreadDamage
-		Damage: 0
 
 AvatarFlamer:
 	Inherits: HeavyFlameTankFlamer
@@ -581,7 +554,7 @@ TerrorDogJaw:
 CyberdogJaw:
 	Inherits: DogJaw
 	ReloadDelay: 10
-	Range: 4c512
+	Range: 4c0
 	Report: cdog-attack1.aud
 	Warhead@1Dam: TargetDamage
 		-InvalidTargets:
@@ -776,7 +749,7 @@ Demolish:
 		Footprint: xxx xxx xxx
 
 PlaceC4:
-	ReloadDelay: 25
+	ReloadDelay: 50
 	Range: 1c849
 	Projectile: InstantHit
 	Report: icolseta.aud
@@ -794,6 +767,7 @@ PlaceC4:
 
 PlaceC4Seal:
 	Inherits: PlaceC4
+	ReloadDelay: 25
 	InvalidTargets: Vehicle, C4Attached, TNTAttached, C4Immune
 	Warhead@AttachDelayedWeapon: AttachDelayedWeapon
 		TriggerTime: 20
@@ -1160,7 +1134,7 @@ BattleTankLaser:
 RaiderBuggyLaser:
 	Inherits: M60mgTD
 	Range: 4c512
-	ReloadDelay: 25
+	ReloadDelay: 20
 	-Burst:
 	-StartBurstReport:
 	Report: rbug-fire1.aud
@@ -1177,7 +1151,7 @@ RaiderBuggyLaser:
 		Blockable: true
 	Warhead@1Dam: SpreadDamage
 		Spread: 42
-		Damage: 2750
+		Damage: 3000
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath
 	-Warhead@2Eff:
 	Warhead@2Smu: LeaveSmudge
@@ -2095,7 +2069,7 @@ TitanRailgunImpact:
 
 IonZap:
 	ReloadDelay: 85
-	Range: 5c256
+	Range: 5c512
 	Report: ion1.aud
 	Projectile: Railgun
 		Duration: 7
@@ -2167,7 +2141,7 @@ OrcaBomb:
 	ReloadDelay: 50
 	Report: chute1.aud
 	Burst: 3
-	BurstDelays: 7
+	BurstDelays: 9
 	Range: 2c0
 	TargetActorCenter: true
 	Projectile: GravityBomb
@@ -3323,6 +3297,18 @@ ChemDebrisSmall:
 	Warhead@1Dam: SpreadDamage
 		Spread: 10
 
+CorrupterExplodeDebris:
+	Inherits: ChemDebris
+	Warhead@1Dam: SpreadDamage
+		ValidRelationships: Enemy, Neutral
+	Warhead@Heal: SpreadDamage
+		Spread: 200
+		Falloff: 100, 100, 0
+		Damage: -1000
+		ValidTargets: Scrin
+		ValidRelationships: Ally
+	-Warhead@5Radio:
+
 AirDummyAim:
 	Range: 7c0
 	ReloadDelay: 20
@@ -3366,22 +3352,6 @@ MineDefuserCharger:
 	-Warhead@1Dam:
 	-Warhead@1Def:
 	-Warhead@3Eff:
-
-DecoyFlameTankSpawner:
-	ReloadDelay: 999
-	Projectile: InstantExplode
-	Warhead@Spawn: SpawnActor
-		Actors: ftnk.decoy, ftnk.decoy
-		Range: 3
-		ForceGround: false
-		MatchSourceFacing: true
-		ValidTargets: Ground, Water
-		ImpactActors: false
-
-DecoyHeavyFlameTankSpawner:
-	Inherits: DecoyFlameTankSpawner
-	Warhead@Spawn: SpawnActor
-		Actors: hftk.decoy, hftk.decoy
 
 DecoyDespawn:
 	Report: decoydespawn.aud
@@ -3584,7 +3554,7 @@ PeacemakerBombs:
 	TargetActorCenter: true
 	Projectile: GravityBomb
 		Image: medbomb
-		Velocity: 20, 0, -60
+		Velocity: 30, 0, -85
 		Acceleration: 0, 0, 0
 		Shadow: true
 	Warhead@1Dam: SpreadDamage
@@ -3683,7 +3653,7 @@ FloatingDiscPowerDrainer:
 	Warhead@PowerDrain: GrantExternalConditionCA
 		Range: 0c128
 		Duration: 11
-		Condition: discpowerdrain
+		Condition: powerdrain
 		ValidRelationships: Enemy
 		ValidTargets: PowerDrainable
 

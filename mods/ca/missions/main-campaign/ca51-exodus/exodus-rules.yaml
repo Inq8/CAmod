@@ -51,10 +51,6 @@ VoidCannonTarget:
 	DetonateWeaponPower@IonStorm:
 		DisplayTimerRelationships: Ally
 
-^ColonySpikePower:
-	DetonateWeaponPower@ColonySpike:
-		Prerequisites: ~disabled
-
 colonyspike.provider:
 	-UpdatesSupportPowerTimer:
 
@@ -80,6 +76,15 @@ EYE:
 
 NERV:
 	Inherits@Objective: ^ObjectiveDecorations
+
+WORMHOLEXXL:
+	-HiddenUnderFog:
+	-Immobile:
+	Building:
+		Dimensions: 1,1
+		Footprint: x
+		TerrainTypes: Clear,Road
+	FrozenUnderFog:
 
 # Enable subfaction specific tech
 

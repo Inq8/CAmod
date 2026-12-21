@@ -333,14 +333,11 @@ NUKC:
 	SpawnActorOnDeath:
 		Actor: NUKC.Husk
 		RequiresCondition: !being-warped
-	GrantConditionOnBotOwner@BotOwner:
-		Condition: botowner
-		Bots: brutal, vhard, hard, normal, easy, naval
 	DeployOnAttack:
 		RequiresCondition: undeployed && !moving && !deploying && !undeploying
 		ArmamentNames: deployer
 	AutoTarget:
-		RequiresCondition: (botowner || deployed || attack-move || assault-move) && !undeploying && !deploying
+		RequiresCondition: (owned-by-ai || deployed || attack-move || assault-move) && !undeploying && !deploying
 	AttackMove:
 		AttackMoveCondition: attack-move
 	WithRangeCircle:
@@ -1364,6 +1361,17 @@ GTNK.squad:
 		LocalYaw: -100,100
 		Recoil: 43
 		MuzzleSequence: muzzle
+		ReloadingCondition: tusk-reloading-ground
+		PauseOnCondition: tusk-reloading-air
+	Armament@SECONDARYAA:
+		Name: secondary
+		Weapon: MammothTuskAA
+		LocalOffset: -85,384,340, -85,-384,340
+		LocalYaw: -100,100
+		Recoil: 43
+		MuzzleSequence: muzzle
+		ReloadingCondition: tusk-reloading-air
+		PauseOnCondition: tusk-reloading-ground
 	AttackTurreted:
 		PauseOnCondition: empdisable || being-warped || blinded
 		Voice: Attack
@@ -1491,6 +1499,7 @@ GTNK.squad:
 		-ReloadingCondition:
 	-Armament@ATOMICAMMO:
 	-Armament@SECONDARY:
+	-Armament@SECONDARYAA:
 	SpawnActorOnDeath:
 		Actor: 4TNK.ERAD.Husk
 		RequiresCondition: !being-warped
@@ -1550,6 +1559,7 @@ GTNK.squad:
 	-ReloadAmmoPoolCA@ATOMICAMMODECAY:
 	-Armament@ATOMICAMMO:
 	-Armament@SECONDARY:
+	-Armament@SECONDARYAA:
 	Voiced:
 		VoiceSet: EradVoice
 	ReplacedInQueue:
@@ -2151,6 +2161,7 @@ MCV:
 	Inherits@EconomyPolicyMcvSpeedBonus: ^EconomyPolicyMcvSpeedBonus
 	Inherits@HeavyArmor: ^HeavyArmor
 	Inherits@NodCovenantTarget: ^NodCovenantTarget
+	Inherits@EconomyDamage: ^MobileConstructionYard
 	Buildable:
 		Queue: VehicleSQ, VehicleMQ
 		BuildPaletteOrder: 600
@@ -2281,6 +2292,12 @@ JEEP:
 		DeploySound: optics-enable.aud
 		UndeploySound: optics-disable.aud
 		Instant: true
+	IssueOrderToBot:
+		RequiresCondition: optics-upgrade && !empdisable && !being-warped && !berserk
+		OrderName: GrantTimedConditionOnDeploy
+		OrderTrigger: Periodically
+		OrderChance: 100
+		OrderInterval: 1500
 	GrantConditionOnPrerequisite@Optics:
 		Condition: optics-upgrade
 		Prerequisites: optics.upgrade
@@ -2515,7 +2532,7 @@ MNLY:
 		Margin: 4, 3
 		RequiresSelection: true
 	DetectCloaked:
-		Range: 7c0
+		Range: 6c0
 		DetectionTypes: Mine
 		RequiresCondition: !(empdisable || being-warped)
 	RenderDetectionCircle:
@@ -2523,6 +2540,9 @@ MNLY:
 		Weapon: ATMine
 	Rearmable:
 		RearmActors: fix, rep
+	PaidRearmClient:
+		CostPerAmmo: 25
+		ValidHostTypes: fix, rep
 	Armament@PRIMARY:
 		Weapon: MineDefuser
 		Cursor: goldwrench
@@ -2732,7 +2752,7 @@ MSG:
 		Description: Support unit that projects a cloaking field.
 	TooltipExtras:
 		Weaknesses: • Unarmed
-		Attributes: • Special Ability: Deploys to cloak nearby units and structures
+		Attributes: • Cloaks nearby units and structures\n• Special Ability: Deploys to additionally cloak itself
 	Valued:
 		Cost: 1100
 	Tooltip:
@@ -2784,22 +2804,24 @@ MSG:
 		UndeploySounds: clicky1.aud
 		UndeployOnMove: true
 		UndeployOnPickup: true
+	Cloak@SGENCLOAK:
+		RequiresCondition: (sgencloak > 2 || deployed) && !cloak-force-disabled
 	WithRangeCircleCA@MSG:
 		Type: StealthGenerator
-		RequiresCondition: deployed
 		Range: 6c512
 		Color: 7681a0
 	ProximityExternalCondition@MSG:
 		Range: 6c512
 		Condition: sgencloak
-		RequiresCondition: deployed && !cloak-force-disabled
+		RequiresCondition: !cloak-force-disabled
 		MaximumVerticalOffset: 512
 		AffectsParent: true
 	ProximityExternalCondition@MSG2:
 		Range: 2c512
 		Condition: sgencloak
-		RequiresCondition: deployed && !cloak-force-disabled
+		RequiresCondition: !cloak-force-disabled
 		MaximumVerticalOffset: 3072
+		AffectsParent: true
 	Encyclopedia:
 		Category: Nod/Vehicles
 	EncyclopediaExtras:
@@ -2953,7 +2975,7 @@ DTRK:
 		Prerequisites: stek, ~vehicles.soviet, ~techlevel.high
 		Description: Truck carrying nuclear explosives.
 	TooltipExtras:
-		Weaknesses: • Very weak armor
+		Weaknesses: • Very weak armor\n• Cannot be Iron Curtained, Chronoshifted or cloaked
 		Attributes: • Special Ability: Detonate
 	Valued:
 		Cost: 2000
@@ -2985,9 +3007,13 @@ DTRK:
 		DeployedCondition: triggered
 	-DamageMultiplier@IRONCURTAIN:
 	KillsSelf:
-		RequiresCondition: invulnerability || tibstealth || triggered || berserk
+		RequiresCondition: triggered || berserk
 	ChronoshiftableCA:
 		ExplodeInstead: true
+	Targetable@IronCurtainImmune:
+		TargetTypes: IronCurtainImmune
+	GrantCondition@NoCloak:
+		Condition: cloak-force-disabled
 	Passenger:
 		Voice: Move
 	Voiced:
@@ -3062,6 +3088,16 @@ CTNK:
 		MaxInstantCircleBorderColor: 00000044
 		TeleportCondition: temporal-flux-init
 		ConditionDuration: 1
+	IssueOrderToBot:
+		OrderName: PortableChronoTeleport
+		OrderTrigger: Damage
+		RequiresCondition: !empdisable && !being-warped && !chronoshifted && !berserk
+		OrderChance: 100
+		OrderInterval: 380
+		Range: 12c0
+		ValidTargets: Ground, Air
+		ValidRelationships: Ally
+		TargetDistance: Furthest
 	WithIdleOverlay@PreCharge:
 		Sequence: idle
 		Image: chronoprep-overlay
@@ -3169,6 +3205,7 @@ AMCV:
 	Inherits@EconomyPolicyMcvSpeedBonus: ^EconomyPolicyMcvSpeedBonus
 	Inherits@HeavyArmor: ^HeavyArmor
 	Inherits@NodCovenantTarget: ^NodCovenantTarget
+	Inherits@EconomyDamage: ^MobileConstructionYard
 	Buildable:
 		Queue: VehicleSQ, VehicleMQ
 		BuildPaletteOrder: 601
@@ -3355,7 +3392,7 @@ GDRN:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 15000
+		HP: 13000
 	Armor:
 		Type: Light
 	Mobile:
@@ -3465,13 +3502,13 @@ BGGY:
 		Weaknesses: • Weak vs Heavy Armor, Buildings, Defenses\n• Cannot attack Aircraft
 		Attributes: • Detects cloaked units and spies
 	Valued:
-		Cost: 350
+		Cost: 300
 	Tooltip:
 		Name: Buggy
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 13250
+		HP: 13000
 	Armor:
 		Type: Light
 	Mobile:
@@ -3514,9 +3551,6 @@ BGGY:
 	SpeedMultiplier@ZealBonus:
 		Modifier: 115
 		RequiresCondition: zeal-covenant
-	GrantConditionOnPrerequisite@BlackHandPlayer:
-		Condition: player-blackh
-		Prerequisites: player.blackh
 	GrantConditionOnPrerequisite@Decoy:
 		Condition: decoy-upgrade
 		Prerequisites: decoy.upgrade
@@ -3536,22 +3570,23 @@ BGGY:
 		SelectionBarColor: aaaaaa
 	SpawnActorAbility@Decoy:
 		Type: Decoy
-		Actors: ftnk.decoy, ftnk.decoy
+		Actors: bike.decoy, bike.decoy
 		SpawnSounds: decoyspawn.aud
 		TargetModifiedCursor: ability2
 		Behavior: SpawnAtSelfAndMoveToTarget
-		RequiresCondition: !player-blackh && decoy-upgrade && ammo && !(empdisable || being-warped)
+		RequiresCondition: decoy-upgrade && ammo && !(empdisable || being-warped)
 		AmmoPool: decoyspawner
 		FaceTarget: true
-	SpawnActorAbility@BlackHandDecoy:
-		Type: BlackHandDecoy
-		Actors: hftk.decoy, hftk.decoy
-		SpawnSounds: decoyspawn.aud
-		TargetModifiedCursor: ability2
-		Behavior: SpawnAtSelfAndMoveToTarget
-		RequiresCondition: player-blackh && decoy-upgrade && ammo && !(empdisable || being-warped)
-		AmmoPool: decoyspawner
-		FaceTarget: true
+	IssueOrderToBot:
+		RequiresCondition: decoy-upgrade && ammo && !(empdisable || being-warped)
+		OrderName: SpawnActorAbility
+		OrderTrigger: Attack
+		OrderChance: 100
+		OrderInterval: 760
+		Range: 12c0
+		ValidTargets: Infantry, Vehicle, Defense
+		ValidRelationships: Enemy
+		TargetDistance: Random
 	ReplacedInQueue:
 		Actors: rbug
 	Upgradeable@Raider:
@@ -3565,11 +3600,14 @@ BGGY:
 
 RBUG:
 	Inherits: BGGY
-	Inherits@HeavyArmor: ^HeavyArmor
 	Buildable:
 		Prerequisites: ~vehicles.nod, ~rbug.upgrade, ~techlevel.low
 	Tooltip:
 		Name: Raider Buggy
+	RevealsShroud:
+		Range: 10c0
+	Mobile:
+		Speed: 170
 	Valued:
 		Cost: 400
 	Armament:
@@ -3577,11 +3615,7 @@ RBUG:
 		MuzzleSequence: muzzle
 		MuzzlePalette: caneon
 		LocalOffset: 250,0,300
-	Mobile:
-		Speed: 126
-		TurnSpeed: 36
 	Turreted:
-		TurnSpeed: 36
 		Offset: -100,0,0
 	-ReplacedInQueue:
 	-Upgradeable@Raider:
@@ -3623,67 +3657,33 @@ RBUG:
 	SpawnActorOnDeath:
 		Actor: camera.decoy
 
-FTNK.Decoy:
-	Inherits: FTNK
+BIKE.Decoy:
+	Inherits: BIKE
 	Inherits@Decoy: ^DecoyUnit
 	RenderSprites:
-		Image: ftnk
+		Image: bike
 	Health:
-		HP: 50
+		HP: 500
 	Mobile:
-		Locomotor: wheeled
+		Locomotor: jumpjet
+	RevealsShroud:
+		Range: 2c512
+		-MinRange:
 	Armament@PRIMARY:
-		Weapon: BigFlamerTD.Decoy
-	FireWarheadsOnDeath:
-		Weapon: DecoyDespawn
-		EmptyWeapon: DecoyDespawn
-		-RequiresCondition:
-	-ActorLostNotification:
-	-Buildable:
-	-ProducibleWithLevel:
-	-WithProductionIconOverlay:
-	-RevealsShroud:
-	-RevealsShroud@GAPGEN:
-	-Repairable:
-	-Passenger:
-	-Berserkable@BERSERK:
-	-RejectsOrders@BERSERK:
-	-GivesExperienceCA:
-	-GrantConditionOnPrerequisite@GLOBALBOUNTY:
-	-GivesBountyCA:
-	-Targetable@REPAIR:
-	-GrantConditionOnHealingReceived@REPAIRCOOLDOWN:
-	-UpdatesPlayerStatistics:
-	-RevealOnDeath:
-	-Sellable:
-	-ExternalCondition@UNITSELL:
-	-MapEditorData:
-	-Encyclopedia:
-
-HFTK.Decoy:
-	Inherits: HFTK
-	Inherits@Decoy: ^DecoyUnit
-	RenderSprites:
-		Image: hftk
-	Armor:
-		Type: Light
-	Health:
-		HP: 50
-	Mobile:
-		Locomotor: wheeled
-	Armament@PRIMARY:
-		Weapon: HeavyFlameTankFlamer.Decoy
+		Weapon: BikeRockets.Decoy
+	Armament@SECONDARY:
+		Weapon: BikeRocketsAA.Decoy
 	Armament@PRIMARYUPG:
-		Weapon: HeavyFlameTankFlamer.UPG.Decoy
+		Weapon: BikeRockets.TibCore.Decoy
+	Armament@SECONDARYUPG:
+		Weapon: BikeRocketsAA.TibCore.Decoy
 	FireWarheadsOnDeath:
 		Weapon: DecoyDespawn
 		EmptyWeapon: DecoyDespawn
-		-RequiresCondition:
 	-ActorLostNotification:
 	-Buildable:
 	-ProducibleWithLevel:
 	-WithProductionIconOverlay:
-	-RevealsShroud:
 	-RevealsShroud@GAPGEN:
 	-Repairable:
 	-Passenger:
@@ -3938,20 +3938,24 @@ VULC:
 	AmbientSoundCA@ATTACKSOUNDINITIAL:
 		SoundFiles: vvullo1a.aud
 		RequiresCondition: (attacking-air && gattling < 2) || (attacking-ground && gattling-ground < 2)
+		VolumeMultiplier: 0.85
 	AmbientSoundCA@ATTACKSOUND1:
 		SoundFiles: vvullo2a.aud, vvullo2b.aud, vvullo2c.aud
 		FinalSound: vvullo3a.aud
 		RequiresCondition: (attacking-air && gattling >= 2 && gattling < 6) || (attacking-ground && gattling-ground >= 2 && gattling-ground < 6)
+		VolumeMultiplier: 0.85
 	AmbientSoundCA@ATTACKSOUND2:
 		InitialSound: vvullo4a.aud
 		SoundFiles: vvullo5a.aud, vvullo5b.aud
 		FinalSound: vvullo6a.aud
 		RequiresCondition: (attacking-air && gattling >= 6 && gattling < 12) || (attacking-ground && (gattling-ground >= 6 && (gattling-ground < 14 || !rank-elite)))
+		VolumeMultiplier: 0.85
 	AmbientSoundCA@ATTACKSOUND3:
 		InitialSound: vvullo7a.aud
 		SoundFiles: vvullo8a.aud, vvullo8b.aud
 		FinalSound: vvullo9a.aud
 		RequiresCondition: (attacking-air && gattling >= 12 || (attacking-ground && (gattling-ground >= 14 && rank-elite)))
+		VolumeMultiplier: 0.85
 	GrantConditionOnAttackCA@ATTACKING-AIR:
 		ArmamentNames: primary
 		Condition: attacking-air
@@ -4379,6 +4383,8 @@ MTNK.Drone:
 		TargetTypes: MindControlImmune
 	Targetable@ChaosImmune:
 		TargetTypes: ChaosImmune
+	Targetable@DriverKillImmune:
+		TargetTypes: DriverKillImmune
 	ChangesHealth:
 		PercentageStep: 1
 		Delay: 25
@@ -4392,6 +4398,7 @@ MTNK.Drone:
 	-Capturable:
 	-SpeedMultiplier@BERSERK:
 	-ReloadDelayMultiplier@BERSERK:
+	-ReloadAmmoDelayMultiplier@BERSERK:
 	-ExternalCondition@BERSERK:
 	-Berserkable@BERSERK:
 	-WithPalettedOverlay@BERSERK:
@@ -4490,18 +4497,12 @@ MDRN:
 	Selectable:
 		DecorationBounds: 682, 682, 0, -341
 	Health:
-		HP: 13000
+		HP: 9000
 	Armor:
 		Type: Light
 	HitShape:
 		Type: Circle
 			Radius: 128
-	DamageTypeDamageMultiplier@FLAKARMOR:
-		DamageTypes: FlakVestMitigated
-		Modifier: 60
-	DamageTypeDamageMultiplier@FLAKARMORMINOR:
-		DamageTypes: FlakVestMitigatedMinor
-		Modifier: 80
 	RevealsShroud:
 		MinRange: 4c0
 		Range: 5c0
@@ -4556,6 +4557,7 @@ MDRN:
 		OnAttachTransformInto: mdrn.attached
 		OnAttachCopyExperience: true
 		AttachSound: mdrn-attach.aud
+		InheritsTarget: true
 	-Carryable:
 	-GrantCondition@CarriedImmobile:
 	WithIdleOverlay@NSHIELD:
@@ -4636,6 +4638,9 @@ MDRN.Attached:
 	-PowerMultiplier@HACKED:
 	-ChronoshiftableCA:
 	-HealthCapDamageMultiplier@CHRONO:
+	-ExternalCondition@NREPAIR:
+	DummyConditionGranter@NREPAIR:
+		Condition: nrepair
 	-ExternalCondition@NSHIELD:
 	DummyConditionGranter@NSHIELD:
 		Condition: nshield
@@ -4713,6 +4718,17 @@ HTNK:
 		LocalYaw: -100,100
 		Recoil: 43
 		MuzzleSequence: muzzle
+		ReloadingCondition: tusk-reloading-ground
+		PauseOnCondition: tusk-reloading-air
+	Armament@SECONDARYAA:
+		Name: secondary
+		Weapon: MammothTuskAA
+		LocalOffset: -85,384,340, -85,-384,340
+		LocalYaw: -100,100
+		Recoil: 43
+		MuzzleSequence: muzzle
+		ReloadingCondition: tusk-reloading-air
+		PauseOnCondition: tusk-reloading-ground
 	AttackTurreted:
 		PauseOnCondition: empdisable || being-warped || blinded
 		Voice: Attack
@@ -4779,6 +4795,8 @@ HTNK.Ion:
 	Armament@PRIMARY:
 		Weapon: IonZap
 		LocalOffset: 870,0,360
+	Armament@SECONDARY:
+		Weapon: IonMammothTusk
 	SpawnActorOnDeath:
 		Actor: HTNK.Ion.Husk
 	-ReplacedInQueue:
@@ -4841,6 +4859,12 @@ HTNK.Hover:
 		DischargingColor: ff6600
 		DeploySound: htnkabur.aud
 		Instant: true
+	IssueOrderToBot:
+		RequiresCondition: abur-upgrade && !being-warped && !empdisable && !berserk
+		OrderName: GrantTimedConditionOnDeploy
+		OrderTrigger: Attack, Damage
+		OrderChance: 100
+		OrderInterval: 1705
 	GrantConditionOnPrerequisite@Afterburner:
 		Condition: abur-upgrade
 		Prerequisites: abur.upgrade
@@ -4892,7 +4916,9 @@ HTNK.Drone:
 	Armament@PRIMARY:
 		Weapon: 130mmTD.Drone
 	Armament@SECONDARY:
-		Weapon: MammothTusk.Drone
+		Weapon: MammothDroneTusk
+	Armament@SECONDARYAA:
+		Weapon: MammothDroneTuskAA
 	AttackTurreted:
 		PauseOnCondition: !radarenabled || empdisable || being-warped || blinded
 		Voice: Attack
@@ -4918,6 +4944,7 @@ HTNK.Drone:
 	-Capturable:
 	-SpeedMultiplier@BERSERK:
 	-ReloadDelayMultiplier@BERSERK:
+	-ReloadAmmoDelayMultiplier@BERSERK:
 	-ExternalCondition@BERSERK:
 	-Berserkable@BERSERK:
 	-WithPalettedOverlay@BERSERK:
@@ -4950,7 +4977,7 @@ MSAM:
 			marked: msam.nod
 			shadow: msam.nod
 	Valued:
-		Cost: 1000
+		Cost: 1150
 	Tooltip:
 		Name: MLRS
 	UpdatesPlayerStatistics:
@@ -4965,12 +4992,12 @@ MSAM:
 		Strengths: • Strong vs Buildings, Defenses, Infantry, Light Armor
 		Weaknesses: • Weak vs Heavy Armor
 	Mobile:
-		Speed: 72
+		Speed: 66
 		Voice: Move
 	Passenger:
 		Voice: Move
 	Health:
-		HP: 22000
+		HP: 19000
 	Armor:
 		Type: Light
 	RevealsShroud:
@@ -5589,10 +5616,10 @@ FTNK:
 		IconPalette: chrometd
 		Description: Tank armed with dual short-range flamethrowers.
 	TooltipExtras:
-		Strengths: • Strong vs Infantry, Buildings, Light Armor
+		Strengths: • Strong vs Infantry, Buildings, Light Armor, Defenses
 		Weaknesses: • Weak vs Heavy Armor\n• Cannot attack Aircraft
 	Mobile:
-		Speed: 76
+		Speed: 82
 	Health:
 		HP: 40000
 	Armor:
@@ -5637,7 +5664,7 @@ HFTK:
 		Prerequisites: anyradar, ~vehicles.blackh, ~techlevel.medium
 		Description: Heavy tank armed with dual short-range flamethrowers.
 	TooltipExtras:
-		Strengths: • Strong vs Infantry, Buildings, Light Armor
+		Strengths: • Strong vs Infantry, Buildings, Light Armor, Defenses
 		Weaknesses: • Weak vs Heavy Armor\n• Cannot attack Aircraft
 	Valued:
 		Cost: 1100
@@ -5940,7 +5967,7 @@ BTR.YURI:
 	RenderSprites:
 		Image: btry
 	Valued:
-		Cost: 750
+		Cost: 700
 	Buildable:
 		Queue: VehicleSQ, VehicleMQ
 		BuildPaletteOrder: 31
@@ -5967,7 +5994,7 @@ BTR.YURI:
 		RequiresCondition: gattling >= 12
 	Armament@GROUND:
 		Name: secondary
-		Weapon: MGattG
+		Weapon: MGattG.Yuri
 		LocalOffset: 421,50,165, 421,-50,165
 		MuzzleSequence: muzzle
 		PauseOnCondition: reload-air
@@ -5975,7 +6002,7 @@ BTR.YURI:
 		RequiresCondition: gattling-ground < 14
 	Armament@GROUND2:
 		Name: secondary
-		Weapon: MGattG
+		Weapon: MGattG.Yuri
 		LocalOffset: 421,50,165, 421,-50,165
 		MuzzleSequence: muzzle-huge
 		PauseOnCondition: reload-air
@@ -6192,7 +6219,7 @@ TRPC:
 		DetectionTypes: Cloak, AirCloak
 		RequiresCondition: !(empdisable || being-warped)
 	DetectCloaked@Mines:
-		Range: 7c0
+		Range: 6c0
 		DetectionTypes: Mine
 		RequiresCondition: !(empdisable || being-warped)
 	GivesBountyCA:
@@ -6418,7 +6445,12 @@ IFV:
 		Strengths: • Strong vs Infantry, Light Armor
 		Weaknesses: • Weak vs Heavy Armor, Defenses, Buildings\n• Cannot attack Aircraft
 		IsStandard: false
-		RequiresCondition: desoturr || acolturr || sharturr || implturr || stlkturr
+		RequiresCondition: desoturr || acolturr || implturr || stlkturr
+	TooltipExtras@sharturr:
+		Strengths: • Strong vs Aircraft, Infantry, Light Armor
+		Weaknesses: • Weak vs Heavy Armor, Buildings, Defenses
+		IsStandard: false
+		RequiresCondition: sharturr
 	TooltipExtras@testurr:
 		Strengths: • Strong vs Infantry, Heavy Armor, Light Armor
 		Weaknesses: • Cannot attack Aircraft
@@ -6633,6 +6665,10 @@ IFV:
 		RequiresCondition: discturr
 	Armament@Shard:
 		Weapon: ShardWalkerShards
+		LocalOffset: 300,0,300
+		RequiresCondition: sharturr
+	Armament@ShardAA:
+		Weapon: ShardWalkerShardsAA
 		LocalOffset: 300,0,300
 		RequiresCondition: sharturr
 	Armament@ChemMortar:
@@ -6959,13 +6995,13 @@ IFV:
 		Range: 3c512
 		RequiresCondition: medturr
 	ProximityExternalCondition@Inspiration:
-		Range: 5c0
+		Range: 6c0
 		Condition: cmsr-inspiration
 		ValidRelationships: Ally
 		AffectsParent: true
 		RequiresCondition: cmsrturr && !passenger
 	WithRadiatingCircle:
-		EndRadius: 5c0
+		EndRadius: 6c0
 		Interval: 75
 		Duration: 50
 		ValidRelationships: Ally
@@ -6986,7 +7022,7 @@ IFV:
 		RequiresCondition: commturr || psyturr
 	GrantCondition@IsAA:
 		Condition: is-aa
-		RequiresCondition: !full || samturr || ggiturr || disinturr || tigrturr || reapturr || nochange
+		RequiresCondition: !full || samturr || ggiturr || disinturr || tigrturr || reapturr || sharturr || nochange
 	AutoTarget:
 		AttackAnythingCondition: stance-attackanything
 	AutoTargetPriority@DEFAULTAA:
@@ -7107,7 +7143,7 @@ IFV:
 		Modifier: 115
 	DamageMultiplier@Enforcer:
 		RequiresCondition: enfoturr
-		Modifier: 50
+		Modifier: 54
 	SpeedMultiplier@EnfoTigr:
 		RequiresCondition: tigrturr || enfoturr
 		Modifier: 60
@@ -7167,6 +7203,7 @@ IFV:
 		Offset: 0,0,300
 		Angle: 32
 		Width: 116
+		ValidRelationships: Ally, Enemy, Neutral
 	Armament@Hack:
 		Weapon: Hack
 		TargetRelationships: Enemy, Neutral
@@ -7192,6 +7229,7 @@ IFV:
 		Angle: 60
 		Width: 86
 		Offset: 0,0,300
+		ValidRelationships: Ally, Enemy, Neutral
 	MindControllerCapacityModifier@RANK-1:
 		Amount: 1
 		RequiresCondition: rank-veteran == 1
@@ -7537,15 +7575,17 @@ TITN:
 		LocalYaw: -100,100
 		Recoil: 43
 		MuzzleSequence: muzzle
-		PauseOnCondition: gyrostabilizers
-	Armament@SECONDARYGYRO:
+		ReloadingCondition: tusk-reloading-ground
+		PauseOnCondition: tusk-reloading-air
+	Armament@SECONDARYAA:
 		Name: secondary
-		Weapon: TitanTusk.Gyro
+		Weapon: TitanTuskAA
 		LocalOffset: -85,-384,340
 		LocalYaw: -100,100
 		Recoil: 43
 		MuzzleSequence: muzzle
-		PauseOnCondition: !gyrostabilizers
+		ReloadingCondition: tusk-reloading-air
+		PauseOnCondition: tusk-reloading-ground
 	Turreted:
 		TurnSpeed: 10
 		Offset: 0,0,0
@@ -7612,6 +7652,8 @@ TITN.RAIL:
 	Armament@PRIMARYUPGDIRECT:
 		Weapon: TitanRailgunImpact
 		LocalOffset: 830,290,170
+	Armament@SECONDARY:
+		Weapon: RailgunTitanTusk
 	SpawnActorOnDeath:
 		Actor: TITN.RAIL.Husk
 	-ReplacedInQueue:
@@ -7867,7 +7909,7 @@ HSAM:
 	RenderSprites:
 		Image: hmlrs
 	Valued:
-		Cost: 1100
+		Cost: 1150
 	Tooltip:
 		Name: Hover MLRS
 	UpdatesPlayerStatistics:
@@ -8024,7 +8066,7 @@ RTNK:
 	TooltipExtras:
 		Strengths: • Strong vs Light Armor, Heavy Armor
 		Weaknesses: • Weak vs Defenses, Infantry\n• Cannot attack Aircraft
-		Attributes: • Disguised when not moving\n• Deals additional damage firing from disguised state
+		Attributes: • Disguised when not moving\n• Deals +50% damage firing from disguised state\n• +2 range and +1 vision while disguised
 	Valued:
 		Cost: 750
 	Tooltip:
@@ -8112,6 +8154,12 @@ RTNK:
 		ColorSource: Player
 	FirepowerMultiplier@Ambush:
 		Modifier: 150
+		RequiresCondition: hidden
+	RangeMultiplier@Ambush:
+		Modifier: 142
+		RequiresCondition: hidden
+	RevealsShroudMultiplier@Ambush:
+		Modifier: 117
 		RequiresCondition: hidden
 	GrantConditionToAttached@Cloak:
 		Condition: inherited-cloak
@@ -8518,6 +8566,12 @@ PTNK:
 		SmartDeploy: True
 		ValidFacings: 0, 256, 512, 768
 		RequiresCondition: player-france
+	IssueOrderToBot:
+		RequiresCondition: undeployed && player-france && !being-warped && !empdisable && !berserk
+		OrderName: GrantConditionOnDeployTurreted
+		OrderChance: 100
+		OrderTrigger: BecomingIdle, Attack
+		OrderInterval: 45
 	WithFacingSpriteBody@Deployed:
 		Sequence: fort
 		RequiresCondition: !undeployed
@@ -9058,7 +9112,7 @@ CDRN:
 		Description: Drone armed with Chaos Gas which causes units to become frenzied and attack indiscriminately.
 	TooltipExtras:
 		Strengths: • Strong vs Heavy Armor, Light Armor, Infantry
-		Weaknesses: • Cannot attack Aircraft, Buildings, Defenses
+		Weaknesses: • Cannot attack Aircraft, Buildings, Defenses\n• Cannot be Iron Curtained or cloaked
 		Attributes: • Special Ability: Expel Chaos Gas
 	Valued:
 		Cost: 850
@@ -9114,8 +9168,6 @@ CDRN:
 		Weapon: ChaosGas
 		RequiresCondition: triggered && ammo
 		AmmoPoolName: explosion
-	KillsSelf:
-		RequiresCondition: invulnerability
 	-Capturable:
 	Targetable@MindControlImmune:
 		TargetTypes: MindControlImmune
@@ -9123,6 +9175,10 @@ CDRN:
 		TargetTypes: ChaosImmune
 	Targetable@DriverKillImmune:
 		TargetTypes: DriverKillImmune
+	Targetable@IronCurtainImmune:
+		TargetTypes: IronCurtainImmune
+	GrantCondition@NoCloak:
+		Condition: cloak-force-disabled
 	Voiced:
 		VoiceSet: ChaosDroneVoice
 	Sellable:
@@ -9237,6 +9293,16 @@ CHPR:
 		ShowSelectionBarWhenFull: false
 		TeleportCondition: temporal-flux-init
 		ConditionDuration: 1
+	IssueOrderToBot:
+		OrderName: PortableChronoTeleport
+		OrderTrigger: Damage
+		RequiresCondition: hp-below-50-perc && !empdisable && !being-warped && !chronoshifted && !berserk
+		OrderChance: 100
+		OrderInterval: 380
+		Range: 12c0
+		ValidTargets: Ground, Air
+		ValidRelationships: Ally
+		TargetDistance: Furthest
 	GrantTimedCondition@TemporalFlux:
 		RequiresCondition: (temporal-flux-init || chronoshifted) && tflx-upgrade
 	RejectsOrders@AICHPR:
@@ -9245,10 +9311,7 @@ CHPR:
 		Condition: botwarping
 		ArmamentNames: primary
 		RevokeDelay: 75
-		RequiresCondition: botowner
-	GrantConditionOnBotOwner@AICHPR:
-		Condition: botowner
-		Bots: brutal, vhard, hard, normal, easy, naval
+		RequiresCondition: owned-by-ai
 	WithIdleOverlay@MINDCONTROL:
 		Offset: -200,0,768
 	Encyclopedia:
@@ -9330,11 +9393,11 @@ PBUL:
 		BuildPaletteOrder: 252
 		IconPalette: chrometd
 		Prerequisites: gtek, ~vehicles.eagle, ~techlevel.high
-		Description: Fast scout vehicle with rockets that disrupts weapons and vision. Can designate targets, revealing them and increasing the damage they take.
+		Description: Fast scout vehicle with rockets that disrupts weapons and vision.
 	TooltipExtras:
 		Strengths: • Strong vs Light Armor, Aircraft
 		Weaknesses: • Weak vs Infantry, Buildings, Defenses
-		Attributes: • Detects cloaked units and spies\n• Special Ability: Target Painter
+		Attributes: • Detects cloaked units and spies
 	Valued:
 		Cost: 850
 	Tooltip:
@@ -9371,16 +9434,9 @@ PBUL:
 		LocalOffset: 0,-100,250, 0,100,250
 		PauseOnCondition: reloading-primary
 		ReloadingCondition: reloading-secondary
-	Armament@TERTIARY:
-		Name: tertiary
-		Weapon: TargetPainter
-		LocalOffset: 0,0,250
-		RequiresCondition: target-painting
 	AttackTurreted:
 		PauseOnCondition: empdisable || being-warped || blinded
 		Voice: Attack
-		Armaments: primary, secondary, tertiary
-		TargetFrozenActors: true
 	AttackMove:
 		Voice: Attack
 	WithSpriteTurret:
@@ -9396,15 +9452,6 @@ PBUL:
 	WithProductionIconOverlay:
 		Types: Veterancy
 		Prerequisites: vehicles.upgraded
-	TargetedAttackAbility:
-		ActiveCondition: target-painting
-		ArmamentNames: tertiary
-		CircleColor: ffffff88
-		Type: PitbullTargetPainter
-		TargetModifiedCursor: ability2
-		ActiveUntilCancelled: true
-		UseDisabledArmaments: true
-		TargetFrozenActors: true
 	Encyclopedia:
 		Category: GDI/Vehicles
 	EncyclopediaExtras:
@@ -9867,6 +9914,16 @@ XO:
 		CircleColor: ffaa0077
 		MaxDistance: 7
 		Speed: 140
+	IssueOrderToBot:
+		OrderName: TargetedLeapOrderLeap
+		OrderTrigger: Damage
+		RequiresCondition:  !being-warped && !empdisable && !parachute && !berserk
+		OrderChance: 100
+		OrderInterval: 255
+		Range: 7c0
+		ValidTargets: Ground, Air
+		ValidRelationships: Ally
+		TargetDistance: Furthest
 	Contrail@Jumping:
 		Offset: -30,0,350
 		StartColorUsePlayerColor: false
@@ -10863,7 +10920,7 @@ CUST:
 		Description: Heavy transport that repairs cyborgs and vehicles and empowers cyborg machine learning.
 	TooltipExtras:
 		Weaknesses: • Unarmed
-		Attributes: • Repairs cyborgs and vehicles\n• Nearby cyborgs gain experience faster
+		Attributes: • Repairs cyborgs and vehicles\n• Nearby cyborgs gain experience faster\n• Doubles the Reclaimed Fabrication effect for cyborgs killed nearby
 	Selectable:
 		DecorationBounds: 1536, 1536, 0, -128
 	Valued:

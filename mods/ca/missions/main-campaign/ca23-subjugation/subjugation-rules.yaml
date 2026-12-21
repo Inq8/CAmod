@@ -122,6 +122,9 @@ MSPK:
 	KillsSelf:
 		Delay: 250
 
+WORMHOLE:
+	-Targetable:
+
 SEEK:
 	RevealsShroud:
 		Range: 8c512
@@ -130,7 +133,7 @@ camera.resourcescan:
 	RevealsShroud:
 		Range: 4c0
 
-MISS:
+MISS.CAMPAIGN:
 	Inherits@AUTOTARGET: ^AutoTargetAll
 	Tooltip:
 		Name: Yuri's Command Center
@@ -256,10 +259,7 @@ HALO:
 	Health:
 		HP: 17000
 	KillsSelf@YURIMC:
-		RequiresCondition: yurimc
-	GrantConditionOnBotOwner@YURIMC:
-		Bots: campaign
-		Condition: yurimc
+		RequiresCondition: owned-by-ai
 	-EjectOnDeath:
 
 HIND:

@@ -477,7 +477,7 @@ ToxicCloud:
 		CanHover: True
 		Speed: 20
 		CruiseAltitude: 1
-		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
+		LandableTerrainTypes: Clear,Road,Rough,Ore,Gems,Tiberium,BlueTiberium,WhiteTiberium,BlackTiberium,Water,Tree,River,Rock,Beach,Bridge,Tunnel,Wall,Ford
 	Wanders:
 		WanderMoveRadius: 5
 		ReduceMoveRadiusDelay: 3
@@ -590,7 +590,6 @@ MINE:
 	Inherits@1: ^SpriteActor
 	Inherits@ResourceNode: ^ResourceNode
 	Interactable:
-	HiddenUnderShroud:
 	Tooltip:
 		Name: Ore Mine
 	RenderSprites:
@@ -619,7 +618,6 @@ GMINE:
 	Inherits@1: ^SpriteActor
 	Inherits@ResourceNode: ^ResourceNode
 	Interactable:
-	HiddenUnderShroud:
 	Tooltip:
 		Name: Gem Mine
 	RenderSprites:
@@ -1167,6 +1165,19 @@ SPLITBLUE:
 	ProximityExternalCondition@ONTIB:
 		Condition: on-bluetib
 
+SPLITWHITE:
+	Inherits: SPLIT2
+	RenderSprites:
+		Image: split3
+	SeedsResourceCA:
+		ResourceType: WhiteTiberium
+	AppearsOnMapPreview:
+		Terrain: WhiteTiberium
+	Tooltip:
+		Name: Blossom Tree (purified)
+	RadarColorFromTerrain:
+		Terrain: WhiteTiberium
+
 ^Veil:
 	Inherits@DUMMY: ^InvisibleDummy
 	EditorOnlyTooltip:
@@ -1196,14 +1207,14 @@ SPLITBLUE:
 	ProximityExternalCondition@Veiled:
 		Range: 2c512
 		Condition: veiled
-		ValidRelationships: Enemy, Neutral
+		ValidRelationships: Enemy, Neutral, Ally
 
 veilofwar1:
 	Inherits: ^Veil
 	CreatesShroud:
 		Range: 3c0
 	KillsSelf:
-		Delay: 60
+		Delay: 30
 	WithMakeAnimation:
 	SpawnActorOnDeath:
 		Actor: veilofwar2
@@ -1222,7 +1233,7 @@ veilofwar2:
 	PeriodicExplosion:
 		Weapon: VeilMedium
 	KillsSelf:
-		Delay: 60
+		Delay: 30
 	SpawnActorOnDeath:
 		Actor: veilofwar3
 	WithRangeCircle@VeilMaxRange:
@@ -1278,7 +1289,7 @@ jamming.field:
 		MaxDistortion: 320
 		SegmentsPerLine: 16
 		Colors: 77777722, 99999922, 88888833, 99aacc33, 8899cc55, 8899cc33
-		GlowColor: 44444444
+		GlowScale: 0
 		Visible: Always
 		ValidRelationships: Ally, Enemy, Neutral
 
@@ -1475,16 +1486,6 @@ SHAB:
 		Duration: 4500
 	KillsSelf:
 		RequiresCondition: !active
-
-optimized.production1:
-	Inherits@DUMMY: ^InvisibleDummy
-	ProvidesPrerequisite:
-	PopControlled:
-
-optimized.production2:
-	Inherits@DUMMY: ^InvisibleDummy
-	ProvidesPrerequisite:
-	PopControlled:
 
 scrin.allegiances.available:
 	AlwaysVisible:

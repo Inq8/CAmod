@@ -143,13 +143,13 @@ World:
 ^ObjectiveDecorations:
 	ExternalCondition@Objective:
 		Condition: is-objective
-	WithColoredSelectionBox@Objective:
+	WithColoredSelectionBox@ObjectiveDecorations:
 		RequiresCondition: is-objective
 		Color: 00FF00
 		Thickness: 3
 		BoundsPadding: 256
 		ValidRelationships: Ally, Neutral, Enemy
-	WithDecoration@Objective:
+	WithDecoration@ObjectiveDecorations:
 		RequiresCondition: is-objective
 		Image: objective-text
 		Palette: chrome
@@ -157,6 +157,22 @@ World:
 		Position: Top
 		Margin: 0, -12
 		ValidRelationships: Ally, Neutral, Enemy
+
+^ObjectiveDecorationsRed:
+	Inherits@ObjectiveDecorations: ^ObjectiveDecorations
+	WithColoredSelectionBox@ObjectiveDecorations:
+		Color: FF0000
+	WithDecoration@ObjectiveDecorations:
+		Sequence: red
+
+^ObjectiveDecorationsMinor:
+	Inherits@ObjectiveDecorations: ^ObjectiveDecorations
+	WithColoredSelectionBox@ObjectiveDecorations:
+		Thickness: 2
+		BoundsPadding: 128
+
+^BasicBuilding:
+	Inherits@ObjectiveDecorations: ^ObjectiveDecorations
 
 # Assigned to actors in missions, assigned in lua dynamically
 # (so we use DummyConditionConsumer to prevent yaml warnings)
@@ -182,6 +198,80 @@ World:
 		Condition: difficulty-vhard
 	DummyConditionConsumer@BRUTAL:
 		Condition: difficulty-brutal
+
+# Make AI units attack walls
+
+^AttacksWalls:
+	GrantConditionOnBotOwner@OwnedByAi:
+		Condition: owned-by-ai
+		Bots: brutal, vhard, hard, normal, easy, naval, campaign, dormant
+	AutoTargetPriority@Walls:
+		ValidTargets: Wall
+		Priority: 0
+		RequiresCondition: owned-by-ai
+	StopAfterAttacking@Walls:
+		ValidTargets: Wall
+		RequiresCondition: owned-by-ai
+
+ARTY:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+V2RL:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+V3RL:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+PTNK:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+ISU:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+E2:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+N2:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+S4:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+E3:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+N3:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+S3:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+N3C:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+MRDR:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+BJET:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+DELP:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+DISR:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+JUGG:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+MSAM:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+HSAM:
+	Inherits@AttacksWalls: ^AttacksWalls
+
+MLRS:
+	Inherits@AttacksWalls: ^AttacksWalls
 
 # Prevent neutralised units decaying
 
@@ -417,6 +507,15 @@ HIDDENSPAWNER:
 	ExternalCondition@FIX2:
 		Condition: being-warped
 
+# MISS for campaign objectives
+
+MISS.CAMPAIGN:
+	Inherits: MISS
+	RenderSprites:
+		Image: miss
+	-TransformOnCapture:
+	-WithMakeAnimation:
+
 # Prevent AI Hospitals/Machine Shops spawning units
 
 HOSP:
@@ -563,7 +662,7 @@ RFGN:
 
 MANI:
 	Inherits@AiMinorSuperweaponsEnabled: ^AiMinorSuperweaponsEnabled
-	GrantExternalConditionPowerCA@SUPPRESSION:
+	SpawnActorPowerCA@SUPPRESSION:
 		RequiresCondition: ai-minor-superweapons-enabled || !owned-by-ai
 
 TMPL:
@@ -1030,7 +1129,7 @@ VoidCannonRift:
 		Weapon: VoidCannonRift
 	ConvertsResources:
 		Range: 8c0
-		ConvertFrom: Tiberium, BlueTiberium, Ore, Gems
+		ConvertFrom: Tiberium, BlueTiberium, WhiteTiberium, Ore, Gems
 		ConvertTo: BlackTiberium
 		Interval: 10
 		Amount: 2
@@ -1085,50 +1184,6 @@ WORMHOLEUNSTABLE:
 	MapEditorData:
 		Categories: System
 
-OSPI:
-	Inherits: ^Defense
-	Inherits@AUTOTARGET: ^AutoTargetAll
-	Inherits@ActorDifficultyConditions: ^ActorDifficultyConditions
-	Inherits@A2GPROTECTION: ^AirToGroundProtection
-	Targetable@CampaignBoss:
-		TargetTypes: CampaignBoss
-	Targetable@OverlordSpire:
-		TargetTypes: OverlordSpire
-	-Targetable@HACKABLE:
-	RenderSprites:
-		PlayerPalette: playerscrin
-	Valued:
-		Cost: 15000
-	Tooltip:
-		Name: Overlord's Spire
-	Selectable:
-		Bounds: 3072, 4608, 0, -1024
-		DecorationBounds: 3114, 4608, 0, -1024
-	Building:
-		Footprint: xxx xxx ===
-		Dimensions: 3,3
-		LocalCenterOffset: 0,-512,0
-	Health:
-		HP: 1500000
-	Armor:
-		Type: Concrete
-	HitShape:
-		UseTargetableCellsOffsets: true
-		TargetableOffsets: 0,0,768
-	Armament:
-		Weapon: OverlordSpireZap
-		LocalOffset: 0,300,1800, 0,0,2200, 0,-300,1400, 0,0,2600, 0,300,1000
-	AttackOmni:
-		PauseOnCondition: empdisable || being-warped
-	DetectCloaked:
-		RequiresCondition: !(empdisable || being-warped)
-	SpawnActorOnDeath:
-		Actor: evis
-	WithBuildingBib:
-	WithMuzzleOverlay:
-	-WithMakeAnimation:
-	-Sellable:
-
 DOMI:
 	Inherits: ^Tank
 	Inherits@ActorDifficultyConditions: ^ActorDifficultyConditions
@@ -1147,19 +1202,19 @@ DOMI:
 		Strengths: • Unknown
 		Weaknesses: • Unknown
 	Valued:
-		Cost: 7500
+		Cost: 8000
 	Tooltip:
 		Name: Dominator
 		GenericName: Tank
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 600000
+		HP: 725000
 	Mobile:
 		Speed: 40
 		TurnSpeed: 8
 		Locomotor: sheavytracked
-		PauseOnCondition: empdisable || notmobile || charging
+		PauseOnCondition: empdisable || notmobile || charging || discharged
 		ImmovableCondition: alive
 	GrantCondition@ALIVE:
 		Condition: alive
@@ -1194,9 +1249,10 @@ DOMI:
 		Offset: 0,0,511
 		Angle: 32
 		Width: 116
+		ValidRelationships: Ally, Enemy, Neutral
 	AttackTurreted:
 		Armaments: primary, secondary
-		PauseOnCondition: empdisable || charging
+		PauseOnCondition: empdisable || charging || discharged
 	Turreted:
 	Selectable:
 		DecorationBounds: 2048, 2048, 0, -170
@@ -1225,17 +1281,17 @@ DOMI:
 	GrantConditionOnEnemiesNearby@DominationWaveInit:
 		Condition: enemies-nearby
 		Range: 6c0
-		EnemyCount: 3
+		EnemyCount: 6
 		TickInterval: 15
-		TargetTypes: Infantry, Vehicle
+		TargetTypes: Infantry, Vehicle, Structure
 	GrantTimedCondition@Triggered:
 		Condition: charging
-		Duration: 150
+		Duration: 151
 		ForceFullDuration: true
 		RequiresCondition: enemies-nearby && !wave-reloading
 	GrantChargingCondition@DominationWaveCharge:
 		Condition: charged
-		RequiresCondition: enemies-nearby && !wave-reloading
+		RequiresCondition: charging
 		MaxCharge: 150
 		MinChargeForCondition: 150
 		ChargingColor: ff00ff
@@ -1243,6 +1299,11 @@ DOMI:
 	GrantTimedCondition@WaveReloading:
 		Condition: wave-reloading
 		Duration: 750
+		ForceFullDuration: true
+		RequiresCondition: charged
+	GrantTimedCondition@Discharged:
+		Condition: discharged
+		Duration: 200
 		ForceFullDuration: true
 		RequiresCondition: charged
 	WithDistortionHalo@DominationWave:
@@ -1265,6 +1326,16 @@ DOMI:
 	PeriodicExplosion@DominationWave:
 		Weapon: DominationWave
 		RequiresCondition: charged
+	WithIdleOverlay@Reloading:
+		Sequence: vehicle
+		Image: frenzy-overlay
+		Palette: frenzyoverlay
+		RequiresCondition: discharged
+		IsDecoration: True
+		Offset: 0,0,448
+	WithColoredOverlay@Discharged:
+		RequiresCondition: discharged
+		Color: 00000080
 
 DOMI.Husk:
 	Inherits: ^Husk
@@ -1274,10 +1345,59 @@ DOMI.Husk:
 	RenderSprites:
 		Image: domi.destroyed
 
+OSPI:
+	Inherits: ^Defense
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@ActorDifficultyConditions: ^ActorDifficultyConditions
+	Inherits@A2GPROTECTION: ^AirToGroundProtection
+	Targetable@CampaignBoss:
+		TargetTypes: CampaignBoss
+	Targetable@OverlordSpire:
+		TargetTypes: OverlordSpire
+	-Targetable@HACKABLE:
+	RenderSprites:
+		PlayerPalette: playerscrin
+	Valued:
+		Cost: 15000
+	Tooltip:
+		Name: Overlord's Spire
+	TooltipExtras:
+		Description: A towering structure with powerful defensive capabilities. Primary purpose not known.
+	Selectable:
+		Bounds: 3072, 4608, 0, -1024
+		DecorationBounds: 3114, 4608, 0, -1024
+	Building:
+		Footprint: xxx xxx ===
+		Dimensions: 3,3
+		LocalCenterOffset: 0,-512,0
+	Health:
+		HP: 1200000
+	Armor:
+		Type: Concrete
+	HitShape:
+		UseTargetableCellsOffsets: true
+		TargetableOffsets: 0,0,768
+	Armament:
+		Weapon: OverlordSpireZap
+		LocalOffset: 0,300,1800, 0,0,2200, 0,-300,1400, 0,0,2600, 0,300,1000
+	AttackOmni:
+		PauseOnCondition: empdisable || being-warped
+	DetectCloaked:
+		RequiresCondition: !(empdisable || being-warped)
+	SpawnActorOnDeath:
+		Actor: evis
+	PeriodicExplosion:
+		Weapon: OverlordSpireShieldRegen
+		LocalOffset: 0,0,2600
+	WithBuildingBib:
+	WithMuzzleOverlay:
+	-WithMakeAnimation:
+	-Sellable:
+
 VANQ:
 	Inherits: ^Helicopter
 	Inherits@ActorDifficultyConditions: ^ActorDifficultyConditions
-	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@HULLREGEN: ^HullRegen
 	Inherits@SHIELDS: ^ScrinShields
 	Inherits@FleetRecallable: ^FleetRecallable
@@ -1301,6 +1421,8 @@ VANQ:
 	Shielded:
 		MaxStrength: 600000
 		RegenAmount: 1000
+		RegenDelay: 350
+		ShieldsMaxCondition: full-shields
 	Armor:
 		Type: Aircraft
 	HitShape:
@@ -1318,15 +1440,8 @@ VANQ:
 		LocalOffset: 780,400,100, 780,-400,100
 		MuzzleSequence: muzzle
 		MuzzlePalette: scrin
-	Armament@SECONDARY:
-		Name: secondary
-		Weapon: VanquisherAA
-		LocalOffset: -600,100,1100,-600,-100,1100
-		MuzzleSequence: muzzle2
-		MuzzlePalette: scrin
 	WithMuzzleOverlay:
 	AttackFrontal:
-		Armaments: primary, secondary
 		FacingTolerance: 8
 		TargetFrozenActors: True
 		PauseOnCondition: empdisable
@@ -1350,6 +1465,83 @@ VANQ:
 	GpsRadarDot:
 		Sequence: Plane
 	-SoundOnDamageTransitionCA:
+	Targetable@Vanquisher:
+		TargetTypes: Vanquisher
+	Targetable@FullShields:
+		TargetTypes: FullShields
+		RequiresCondition: full-shields
+	ExternalCondition@SpireRecharge:
+		Condition: spire-recharge
+	ChangesShieldStrength@SpireRecharge:
+		PercentageStep: 3
+		Delay: 30
+		StartIfBelow: 100
+		RequiresCondition: spire-recharge
+	AttachableTo:
+		Type: VanquisherTurret
+	AttachOnCreation@1:
+		Actors: VANQ.Turret.FrontLeft, VANQ.Turret.FrontRight, VANQ.Turret.MiddleLeft, VANQ.Turret.MiddleRight, VANQ.Turret.RearLeft, VANQ.Turret.RearRight
+
+^VanquisherTurret:
+	Inherits@DUMMY: ^InvisibleDummy
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	BodyOrientation:
+		QuantizedFacings: 32
+	ImmobilePositionable:
+	Attachable:
+		Type: VanquisherTurret
+		TargetTypes: Vanquisher
+		InheritsFacing: true
+	AttackFrontal:
+		FacingTolerance: 192
+	Armament@PRIMARY:
+		Weapon: VanquisherTurretGun
+		MuzzleSequence: muzzle
+		MuzzlePalette: scrin
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: VanquisherTurretGunAA
+		MuzzleSequence: muzzle
+		MuzzlePalette: scrin
+
+VANQ.Turret.FrontLeft:
+	Inherits: ^VanquisherTurret
+	Attachable:
+		FacingOffset: 128
+		Offset: 2048,-768,64
+
+VANQ.Turret.FrontRight:
+	Inherits: ^VanquisherTurret
+	Attachable:
+		FacingOffset: -128
+		Offset: 2048,768,64
+
+VANQ.Turret.MiddleLeft:
+	Inherits: ^VanquisherTurret
+	Attachable:
+		FacingOffset: 256
+		Offset: 128,-1536,64
+
+VANQ.Turret.MiddleRight:
+	Inherits: ^VanquisherTurret
+	Attachable:
+		FacingOffset: -256
+		Offset: 128,1536,64
+
+VANQ.Turret.RearLeft:
+	Inherits: ^VanquisherTurret
+	Attachable:
+		FacingOffset: 384
+		Offset: -1792,-1536,64
+
+VANQ.Turret.RearRight:
+	Inherits: ^VanquisherTurret
+	Attachable:
+		FacingOffset: -384
+		Offset: -1792,1536,64
+
+VANQ.Turret.AA:
+	Inherits@DUMMY: ^InvisibleDummy
 
 VANQ.Husk:
 	Inherits: ^Husk

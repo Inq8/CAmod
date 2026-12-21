@@ -10,35 +10,27 @@ SuperweaponsEnabledTime = {
 
 MeteorStartTime = DateTime.Minutes(4)
 
-MeteorInitialInterval = {
-	easy = DateTime.Minutes(9),
-	normal = DateTime.Minutes(8),
-	hard = DateTime.Minutes(7),
-	vhard = DateTime.Minutes(6),
-	brutal = DateTime.Minutes(5),
+MeteorInterval = {
+	easy = DateTime.Minutes(6) + DateTime.Seconds(40),
+	normal = DateTime.Minutes(6),
+	hard = DateTime.Minutes(5) + DateTime.Seconds(20),
+	vhard = DateTime.Minutes(4) + DateTime.Seconds(40),
+	brutal = DateTime.Minutes(4),
 }
 
-MeteorIntervalDecrement = {
-	easy = DateTime.Seconds(15),
-	normal = DateTime.Seconds(15),
-	hard = DateTime.Seconds(15),
-	vhard = DateTime.Seconds(20),
-	brutal = DateTime.Seconds(20),
-}
-
-MeteorMinInterval = {
-	easy = DateTime.Minutes(6),
-	normal = DateTime.Minutes(5),
-	hard = DateTime.Minutes(4),
-	vhard = DateTime.Minutes(3),
-	brutal = DateTime.Minutes(2),
+MaxMeteorIntensity = {
+	easy = 3,
+	normal = 4,
+	hard = 5,
+	vhard = 6,
+	brutal = 7
 }
 
 AirFleetKillersThreshold = {
-	normal = 6,
-	hard = 4,
-	vhard = 3,
-	brutal = 2
+	normal = 7,
+	hard = 6,
+	vhard = 5,
+	brutal = 4
 }
 
 MaxFleetKillers = {
@@ -48,10 +40,15 @@ MaxFleetKillers = {
 	brutal = 16
 }
 
-ScrinNorthAttackPaths = {
+ScrinNorthWestAttackPaths = {
 	{ ScrinWaypoint1.Location, ScrinWaypoint3.Location, ScrinWaypoint5.Location, ScrinWaypoint8.Location },
 	{ ScrinWaypoint2.Location, ScrinWaypoint4.Location, ScrinWaypoint6.Location, ScrinWaypoint9.Location },
 	{ ScrinWaypoint2.Location, ScrinWaypoint4.Location, ScrinWaypoint7.Location, ScrinWaypoint11.Location },
+}
+
+ScrinNorthEastAttackPaths = {
+	{ ScrinWaypoint12.Location, ScrinWaypoint6.Location, ScrinWaypoint9.Location },
+	{ ScrinWaypoint12.Location, ScrinWaypoint7.Location, ScrinWaypoint10.Location },
 }
 
 ScrinWestAttackPaths = {
@@ -77,6 +74,73 @@ Spires = {
 }
 
 NextSpireSummonAvailable = 0
+
+SpireSummonsUsed = {}
+
+VanquisherIdleTicks = 0
+VanquisherDefendingSpire = false
+VanquisherAttacking = false
+VanquisherFinalAttack = false
+VanquisherAttacksStarted = false
+
+VanquisherMaxIdleTicks = {
+	easy = DateTime.Minutes(7),
+	normal = DateTime.Minutes(6),
+	hard = DateTime.Minutes(5),
+	vhard = DateTime.Minutes(4),
+	brutal = DateTime.Minutes(3),
+}
+
+RecalculateAlphaSquad = function(squad)
+	local activeBases = {}
+
+	local northWestFactories = Map.ActorsInBox(NorthWestProdTopLeft.CenterPosition, NorthWestProdBottomRight.CenterPosition, function(a)
+		return a.Owner == Scrin and a.Type == "wsph"
+	end)
+
+	local northWestPortals = Map.ActorsInBox(NorthWestProdTopLeft.CenterPosition, NorthWestProdBottomRight.CenterPosition, function(a)
+		return a.Owner == Scrin and a.Type == "port"
+	end)
+
+	local northWestGravs = Map.ActorsInBox(NorthWestProdTopLeft.CenterPosition, NorthWestProdBottomRight.CenterPosition, function(a)
+		return a.Owner == Scrin and a.Type == "grav"
+	end)
+
+	local northEastFactories = Map.ActorsInBox(NorthEastProdTopLeft.CenterPosition, NorthEastProdBottomRight.CenterPosition, function(a)
+		return a.Owner == Scrin and a.Type == "wsph"
+	end)
+
+	local northEastPortals = Map.ActorsInBox(NorthEastProdTopLeft.CenterPosition, NorthEastProdBottomRight.CenterPosition, function(a)
+		return a.Owner == Scrin and a.Type == "port"
+	end)
+
+	local northEastGravs = Map.ActorsInBox(NorthEastProdTopLeft.CenterPosition, NorthEastProdBottomRight.CenterPosition, function(a)
+		return a.Owner == Scrin and a.Type == "grav"
+	end)
+
+	if #northWestFactories > 0 and #northWestPortals > 0 and #northWestGravs > 0 then
+		table.insert(activeBases, "NorthWest")
+	end
+
+	if #northEastFactories > 0 and #northEastPortals > 0 and #northEastGravs > 0 then
+		table.insert(activeBases, "NorthEast")
+	end
+
+	if #activeBases > 0 then
+		local selectedBase = Utils.Random(activeBases)
+
+		if selectedBase == "NorthWest" then
+			squad.ProducerActors = { Infantry = northWestPortals, Vehicles = northWestFactories, Aircraft = northWestGravs }
+			squad.AttackPaths = ScrinNorthWestAttackPaths
+		elseif selectedBase == "NorthEast" then
+			squad.ProducerActors = { Infantry = northEastPortals, Vehicles = northEastFactories, Aircraft = northEastGravs }
+			squad.AttackPaths = ScrinNorthEastAttackPaths
+		end
+	else
+		squad.ProducerActors = nil
+		squad.AttackPaths = nil
+	end
+end
 
 RecalculateBetaSquad = function(squad)
 	local activeBases = {}
@@ -117,13 +181,13 @@ RecalculateBetaSquad = function(squad)
 		return a.Owner == Scrin and a.Type == "grav"
 	end)
 
-	if #centralFactories == 1 and #centralPortals == 1 and #centralGravs == 1 then
+	if #centralFactories > 0 and #centralPortals > 0 and #centralGravs > 0 then
 		table.insert(activeBases, "Central")
 	end
-	if #eastFactories == 1 and #eastPortals == 1 and #eastGravs == 1 then
+	if #eastFactories > 0 and #eastPortals > 0 and #eastGravs > 0 then
 		table.insert(activeBases, "East")
 	end
-	if #westFactories == 1 and #westPortals == 1 and #westGravs == 1 then
+	if #westFactories > 0 and #westPortals > 0 and #westGravs > 0 then
 		table.insert(activeBases, "West")
 	end
 
@@ -131,13 +195,13 @@ RecalculateBetaSquad = function(squad)
 		local selectedBase = Utils.Random(activeBases)
 
 		if selectedBase == "Central" then
-			squad.ProducerActors = { Infantry = { centralPortals[1] }, Vehicles = { centralFactories[1] }, Aircraft = { centralGravs[1] } }
+			squad.ProducerActors = { Infantry = centralPortals, Vehicles = centralFactories, Aircraft = centralGravs }
 			squad.AttackPaths = ScrinCentralAttackPaths
 		elseif selectedBase == "East" then
-			squad.ProducerActors = { Infantry = { eastPortals[1] }, Vehicles = { eastFactories[1] }, Aircraft = { eastGravs[1] } }
+			squad.ProducerActors = { Infantry = eastPortals, Vehicles = eastFactories, Aircraft = eastGravs }
 			squad.AttackPaths = ScrinEastAttackPaths
 		elseif selectedBase == "West" then
-			squad.ProducerActors = { Infantry = { westPortals[1] }, Vehicles = { westFactories[1] }, Aircraft = { westGravs[1] } }
+			squad.ProducerActors = { Infantry = westPortals, Vehicles = westFactories, Aircraft = westGravs }
 			squad.AttackPaths = ScrinWestAttackPaths
 		end
 	else
@@ -182,7 +246,8 @@ Squads = {
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40 }),
 		FollowLeader = true,
 		Compositions = AdjustedScrinCompositions,
-		AttackPaths = ScrinNorthAttackPaths,
+		AttackPaths = ScrinNorthWestAttackPaths,
+		AfterSendSquad = RecalculateAlphaSquad,
 		ProducerActors = { Infantry = { NorthPortal1, NorthPortal2 }, Vehicles = { NorthSphere1, NorthSphere2 }, Aircraft = { NorthGrav } }
 	},
 	ScrinBeta = {
@@ -208,13 +273,13 @@ Squads = {
 	),
 	ScrinFleetKillers = {
 		ActiveCondition = function(squad)
-			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			return #scrinFleet > AirFleetKillersThreshold[Difficulty]
 		end,
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 30, Max = 30 }),
 		Compositions = function(squad)
 			local tormentors = { "torm" }
-			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			for i = 1, math.min(numFleetShips * 2, MaxFleetKillers[Difficulty]) do
 				table.insert(tormentors, "torm")
 			end
@@ -226,7 +291,7 @@ Squads = {
 			local commandos = GetMissionPlayersActorsByTypes({ "mast", "rmbo" })
 			return #commandos > 0
 		end,
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 20 }),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 5, Max = 15 }),
 		Compositions = { { Aircraft = { "stmr", "stmr" } } }
 	},
 	Nod1 = {
@@ -280,11 +345,29 @@ WorldLoaded = function()
         end
     end)
 
+	MeteorStrikeIntensity = 1
+	MeteorStrikeCount = 0
 	ObjectiveDestroySpires = ScrinRebels.AddObjective("Destroy all Overlord spires.")
+	UpdateObjectiveMessage()
 
 	Utils.Do(Spires, function(spire)
+		spire.GrantCondition("is-objective")
 		Trigger.OnKilled(spire, function(self, killer)
-			NextMeteorInterval = NextMeteorInterval + DateTime.Seconds(60)
+			Trigger.AfterDelay(1, function()
+				UpdateObjectiveMessage()
+			end)
+			ReduceMeteorIntensity()
+			VanquisherDefendingSpire = false
+
+			if spire == Spire1 then
+				table.insert(ScrinNorthEastAttackPaths, { ScrinWaypoint2.Location, ScrinWaypoint4.Location, ScrinWaypoint6.Location, ScrinWaypoint9.Location })
+				table.insert(ScrinNorthEastAttackPaths, { ScrinWaypoint2.Location, ScrinWaypoint4.Location, ScrinWaypoint7.Location, ScrinWaypoint11.Location })
+			elseif spire == Spire2 then
+				table.insert(ScrinNorthWestAttackPaths, { ScrinWaypoint14.Location, ScrinWaypoint12.Location, ScrinWaypoint6.Location, ScrinWaypoint9.Location })
+				table.insert(ScrinNorthWestAttackPaths, { ScrinWaypoint14.Location, ScrinWaypoint12.Location, ScrinWaypoint7.Location, ScrinWaypoint10.Location })
+			elseif spire == Spire5 then
+				table.insert(ScrinNorthEastAttackPaths, { ScrinWaypoint12.Location, ScrinWaypoint13.Location })
+			end
 		end)
 	end)
 
@@ -335,6 +418,13 @@ OncePerSecondChecks = function()
 		Nod2.Resources = Nod2.ResourceCapacity - 500
 		Nod3.Resources = Nod3.ResourceCapacity - 500
 
+		if VanquisherAttacksStarted and not VanquisherAttacking and not VanquisherDefendingSpire then
+			VanquisherIdleTicks = VanquisherIdleTicks + DateTime.Seconds(1)
+			if VanquisherIdleTicks >= VanquisherMaxIdleTicks[Difficulty] then
+				VanquisherAttack()
+			end
+		end
+
 		if MissionPlayersHaveNoRequiredUnits() then
 			if not ScrinRebels.IsObjectiveCompleted(ObjectiveDestroySpires) then
 				ScrinRebels.MarkFailedObjective(ObjectiveDestroySpires)
@@ -373,7 +463,7 @@ InitScrin = function()
 	InitAirAttackSquad(Squads.ScrinAir, Scrin)
 
 	if Difficulty ~= "easy" then
-		InitAirAttackSquad(Squads.ScrinFleetKillers, Scrin, MissionPlayers, { "pac", "deva" })
+		InitAirAttackSquad(Squads.ScrinFleetKillers, Scrin, MissionPlayers, { "pac", "deva", "mshp" })
 	end
 
 	if IsHardOrAbove() then
@@ -384,13 +474,14 @@ InitScrin = function()
 		InitAirAttackSquad(Squads.ScrinCommandoKillers, Scrin, MissionPlayers, { "mast", "rmbo" })
 	end
 
-	TargetSwapChance(Vanquisher, 2)
+	TargetSwapChance(Vanquisher, 2, nil, function(a)
+		VanquisherAttacking = false
+		VanquisherAttack()
+	end)
 
 	Trigger.OnDamaged(Vanquisher, function(self, attacker, damage)
-		if IsMissionPlayer(attacker.Owner) then
-			if Vanquisher.ShieldStrengthPercent == 0 then
-				RecallVanquisher()
-			end
+		if Vanquisher.ShieldStrengthPercent == 0 then
+			RecallVanquisher()
 		end
 	end)
 
@@ -399,19 +490,28 @@ InitScrin = function()
 		Actor.Create("ai.superweapons.enabled", true, { Owner = Scrin })
 	end)
 
-	Utils.Do(Spires, function(spire, attacker, damage)
+	Utils.Do(Spires, function(spire)
 		Trigger.OnDamaged(spire, function(self, attacker, damage)
-			if NextSpireSummonAvailable < DateTime.GameTime and IsMissionPlayer(attacker.Owner) then
+			if not spire.IsDead and NextSpireSummonAvailable < DateTime.GameTime and IsMissionPlayer(attacker.Owner) and not SpireSummonsUsed[tostring(spire)] then
 				local maxHp = self.MaxHealth
 				local currentHp = self.Health
 				local healthPercentage = (currentHp / maxHp) * 100
 				if healthPercentage < 50 then
-					local destinationLoc = CPos.New(spire.Location.X + 1, spire.Location.Y)
-					TeleportVanquisher(destinationLoc)
-					NextSpireSummonAvailable = DateTime.GameTime + DateTime.Seconds(120)
+					SpireSummonsUsed[tostring(spire)] = true
+					local vanquishersNearby = Utils.Where(Map.ActorsInCircle(spire.CenterPosition, WDist.New(8192)), function(a)
+						return a.Type == "vanq"
+					end)
+					local vanquisherAlreadyNearby = #vanquishersNearby > 0
+					if not vanquisherAlreadyNearby then
+						local destinationLoc = CPos.New(spire.Location.X + 1, spire.Location.Y)
+						TeleportVanquisher(destinationLoc)
+						MediaCA.PlaySound(MissionDir .. "/vanquisher.aud", 1)
+					end
+					NextSpireSummonAvailable = DateTime.GameTime + DateTime.Seconds(60)
 					Vanquisher.Hunt()
-					MediaCA.PlaySound(MissionDir .. "/vanquisher.aud", 1)
-
+					VanquisherIdleTicks = 0
+					VanquisherAttacking = false
+					VanquisherDefendingSpire = true
 					Trigger.AfterDelay(AdjustTimeForGameSpeed(DateTime.Seconds(3)), function()
 						if not FirstTauntUsed then
 							FirstTauntUsed = true
@@ -443,15 +543,17 @@ InitScrin = function()
 	Actor.Create("loyalist.allegiance", true, { Owner = Scrin })
 
 	Trigger.AfterDelay(MeteorStartTime, function()
-		Actor.Create("owrath.provider", true, { Owner = Scrin })
+		MeteorsStarted = true
+		MeteorProvider = Actor.Create("owrath.provider", true, { Owner = Scrin })
 
 		Trigger.AfterDelay(AdjustTimeForGameSpeed(DateTime.Seconds(8)), function()
 			Notification("The Overlord's spires are pulling down Tiberium meteors with increasing frequency. We must destroy the spires before we are overwhelmed.")
 			MediaCA.PlaySound(MissionDir .. "/s_meteors.aud", 2)
 		end)
 
-		NextMeteorInterval = MeteorInitialInterval[Difficulty]
-		QueueNextMeteor()
+		DoMeteorStrike()
+		QueueNextMeteorStrike()
+		UpdateObjectiveMessage()
 	end)
 end
 
@@ -461,6 +563,7 @@ InitNod = function()
 	end)
 
 	Utils.Do({ Nod1, Nod2 }, function(p)
+		AiCallForHelpResetTime[p.InternalName] = DateTime.Seconds(10)
 		AutoRepairAndRebuildBuildings(p)
 		SetupRefAndSilosCaptureCredits(p)
 		AutoReplaceHarvesters(p)
@@ -473,36 +576,101 @@ InitNod = function()
 	InitAttackSquad(Squads.Nod2, Nod2, Scrin)
 end
 
+VanquisherAttack = function()
+	if not VanquisherDefendingSpire and not VanquisherAttacking and not VanquisherFinalAttack then
+		VanquisherIdleTicks = 0
+		VanquisherAttacking = true
+		local possibleSuperweaponTargets = GetMissionPlayersActorsByTypes({ "rfgn", "mslo.nod", "weat", "eye" })
+		if #possibleSuperweaponTargets > 0 then
+			local target = Utils.Random(possibleSuperweaponTargets)
+			Vanquisher.Attack(target)
+		else
+			local possibleTargets = GetMissionPlayersActorsByTypes({ "afac", "fact", "sfac", "proc", "proc.td", "proc.scrin", "sign" })
+			if #possibleTargets > 0 then
+				local target = Utils.Random(possibleTargets)
+				Vanquisher.Attack(target)
+			end
+		end
+		Vanquisher.Hunt()
+	end
+end
+
 RecallVanquisher = function()
 	for _, spire in ipairs(Spires) do
 		if not spire.IsDead then
 			TeleportVanquisher(spire.Location)
 			Vanquisher.FullyRestoreShields()
+			VanquisherDefendingSpire = false
+			VanquisherAttacking = false
+			if IsHardOrAbove() and not VanquisherAttacksStarted then
+				VanquisherAttacksStarted = true
+			end
 			return
 		end
 	end
 
 	-- if no spires left
-	Vanquisher.Hunt()
+	if not VanquisherFinalAttack then
+		VanquisherFinalAttack = true
+		Vanquisher.Hunt()
+	end
 end
 
 TeleportVanquisher = function(destinationLoc)
 	if not Vanquisher.IsDead then
-		local effect = Actor.Create("recall.effect", true, { Owner = Scrin, Location = Vanquisher.Location })
-		local effect = Actor.Create("recall.effect", true, { Owner = Scrin, Location = destinationLoc })
+		Actor.Create("recall.effect", true, { Owner = Scrin, Location = Vanquisher.Location })
+		Actor.Create("recall.effect", true, { Owner = Scrin, Location = destinationLoc })
 		Vanquisher.Stop()
 		Vanquisher.Teleport(destinationLoc)
 	end
 end
 
-QueueNextMeteor = function()
-	Trigger.AfterDelay(NextMeteorInterval, function()
-		if ObjectiveDestroySpires ~= nil and not ScrinRebels.IsObjectiveCompleted(ObjectiveDestroySpires) then
-			Actor.Create("owrath.provider", true, { Owner = Scrin })
-			NextMeteorInterval = math.max(NextMeteorInterval - MeteorIntervalDecrement[Difficulty], MeteorMinInterval[Difficulty])
-			QueueNextMeteor()
+QueueNextMeteorStrike = function()
+	Trigger.AfterDelay(MeteorInterval[Difficulty], function()
+		if MeteorProvider ~= nil and ObjectiveDestroySpires ~= nil and not ScrinRebels.IsObjectiveCompleted(ObjectiveDestroySpires) then
+			DoMeteorStrike()
+			QueueNextMeteorStrike()
 		end
 	end)
+end
+
+DoMeteorStrike = function()
+	-- increase intensity every second meteor strike after the first one
+	if MeteorStrikeCount > 0 and MeteorStrikeCount % 2 == 0 then
+		IncreaseMeteorIntensity()
+	end
+	MeteorStrikeCount = MeteorStrikeCount + 1
+	local delay = 1
+	for i = 0, MeteorStrikeIntensity - 1 do
+		Trigger.AfterDelay(delay, function()
+			if not ScrinRebels.IsObjectiveCompleted(ObjectiveDestroySpires) then
+				local targetLocation = AIUtils.FindTargetLocation(Scrin, { "Vehicle", "Defense", "Infantry" }, 1500, 4)
+				if targetLocation then
+					MeteorProvider.ActivateMeteorPower(targetLocation)
+					BeaconCA.New(ScrinRebels, Map.CenterOfCell(targetLocation), 225, true, "owrath")
+					PlaySpeechNotificationToMissionPlayers("OverlordsWrathWarning")
+				end
+			end
+		end)
+		delay = delay + Utils.RandomInteger(DateTime.Seconds(10), DateTime.Seconds(20))
+	end
+end
+
+IncreaseMeteorIntensity = function()
+	MeteorStrikeIntensity = math.min(MeteorStrikeIntensity + 1, MaxMeteorIntensity[Difficulty])
+	UpdateObjectiveMessage()
+	UpdateMeteorLighting()
+end
+
+ReduceMeteorIntensity = function()
+	MeteorStrikeIntensity = math.max(MeteorStrikeIntensity - 1, 0)
+	UpdateObjectiveMessage()
+	UpdateMeteorLighting()
+end
+
+UpdateMeteorLighting = function()
+	Lighting.Ambient = 1 - (MeteorStrikeIntensity * 0.08)
+	Lighting.Green = 1 + (MeteorStrikeIntensity * 0.08)
 end
 
 SetupLightning = function()
@@ -527,4 +695,19 @@ LightningStrike = function()
 	Trigger.AfterDelay(thunderDelay, function()
 		Media.PlaySound("thunder" .. soundNumber .. ".aud")
 	end)
+end
+
+UpdateObjectiveMessage = function()
+	local missionText
+
+	if ScrinRebels.IsObjectiveCompleted(ObjectiveDestroySpires) then
+		missionText = "Destroy the Overlord's flagship"
+	else
+		missionText = "Spires remaining: " .. #Utils.Where(Spires, function(spire) return not spire.IsDead end)
+		if MeteorsStarted then
+			missionText = missionText .. " -- Meteor intensity level: " .. MeteorStrikeIntensity
+		end
+	end
+
+	UserInterface.SetMissionText(missionText, HSLColor.Yellow)
 end

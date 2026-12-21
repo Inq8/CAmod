@@ -29,11 +29,11 @@ MaxFleetKillers = {
 }
 
 AdjustedGDICompositions = AdjustCompositionsForDifficulty(UnitCompositions.GDI)
-AdjustedNodCompositions = AdjustCompositionsForDifficulty(UnitCompositions.Nod)
+AdjustedNodCompositions = AdjustCompositionsForDifficulty(UnitCompositions.Nod, "hard")
 
 Squads = {
 	GDIMain1 = {
-		Delay = AdjustDelayForDifficulty(DateTime.Minutes(4)),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(6)),
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 20, Max = 40 }),
 		FollowLeader = true,
 		Compositions = AdjustedGDICompositions,
@@ -55,8 +55,8 @@ Squads = {
 		},
 	},
 	GDIVsNod1 = {
-		Delay = AdjustDelayForDifficulty(DateTime.Minutes(1)),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 20 }),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(3)),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 15 }),
 		FollowLeader = true,
 		Compositions = AdjustedGDICompositions,
 		ProducerActors = { Infantry = { HawthorneWestBarracks1, HawthorneWestBarracks2 }, Vehicles = { HawthorneWestFactory1, HawthorneWestFactory2 } },
@@ -66,8 +66,8 @@ Squads = {
 		},
 	},
 	GDIVsNod2 = {
-		Delay = AdjustDelayForDifficulty(DateTime.Minutes(1)),
-		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 20 }),
+		Delay = AdjustDelayForDifficulty(DateTime.Minutes(3)),
+		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 10, Max = 15 }),
 		FollowLeader = true,
 		Compositions = AdjustedGDICompositions,
 		ProducerActors = { Infantry = { HawthorneEastBarracks1, HawthorneEastBarracks2 }, Vehicles = { HawthorneEastFactory1, HawthorneEastFactory2 } },
@@ -83,30 +83,39 @@ Squads = {
 	},
 	GDIFleetKillers = {
 		ActiveCondition = function(squad)
-			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local scrinFleet = GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			return #scrinFleet > AirFleetKillersThreshold[Difficulty]
 		end,
 		AttackValuePerSecond = AdjustAttackValuesForDifficulty({ Min = 30, Max = 30 }),
 		Compositions = function(squad)
 			local orcas = { "orca" }
-			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva" })
+			local numFleetShips = #GetMissionPlayersActorsByTypes({ "pac", "deva", "mshp" })
 			for i = 1, math.min(numFleetShips, MaxFleetKillers[Difficulty]) do
 				table.insert(orcas, "orca")
 			end
 			return { { Aircraft = orcas } }
 		end
 	},
-	AntiHeavyAir = AntiHeavyAirSquad({ "orcb" }, AdjustAirDelayForDifficulty(DateTime.Minutes(10))),
-	AirToAir = AirToAirSquad({ "orca" }, AdjustAirDelayForDifficulty(DateTime.Minutes(10))),
-	Nod = {
-		Delay = DateTime.Minutes(2),
-		AttackValuePerSecond = { Min = 15, Max = 30 },
+	AntiHeavyAir = AntiHeavyAirSquad({ "orca", "orcb" }, AdjustAirDelayForDifficulty(DateTime.Minutes(15))),
+	AirToAir = AirToAirSquad({ "orca" }, AdjustAirDelayForDifficulty(DateTime.Minutes(15))),
+	Nod1 = {
+		Delay = DateTime.Minutes(3),
+		AttackValuePerSecond = { Min = 10, Max = 15 },
 		DispatchDelay = DateTime.Seconds(15),
 		FollowLeader = true,
 		Compositions = AdjustedNodCompositions,
 		AttackPaths = {
-			{ NodWaypoint1.Location },
-			{ NodWaypoint2.Location },
+			{ NodWaypoint1.Location, NWBase.Location },
+		},
+	},
+	Nod2 = {
+		Delay = DateTime.Minutes(3),
+		AttackValuePerSecond = { Min = 10, Max = 15 },
+		DispatchDelay = DateTime.Seconds(15),
+		FollowLeader = true,
+		Compositions = AdjustedNodCompositions,
+		AttackPaths = {
+			{ NodWaypoint2.Location, SEBase.Location },
 		},
 	},
 	NodAir = {
@@ -131,6 +140,7 @@ WorldLoaded = function()
 	SetupPlayers()
 
     Camera.Position = PlayerStart.CenterPosition
+	AiBuildRadii[HawthorneGDI.InternalName] = WDist.FromCells(32)
 
 	InitObjectives(ScrinRebels)
 	AdjustPlayerStartingCashForDifficulty()
@@ -151,11 +161,11 @@ WorldLoaded = function()
 	Trigger.AfterDelay(AdjustTimeForGameSpeed(DateTime.Seconds(3)), function()
 		Media.DisplayMessage("It's the end of the road for you, Kane! It's time to pay for all the suffering you've caused.", "Gen. Hawthorne", HSLColor.FromHex("FF6600"))
 		MediaCA.PlaySound(MissionDir .. "/hth_endofroad.aud", 2)
-		Trigger.AfterDelay(AdjustTimeForGameSpeed(DateTime.Seconds(6)), function()
+		Trigger.AfterDelay(AdjustTimeForGameSpeed(DateTime.Seconds(7)), function()
 			Media.DisplayMessage("You have me at a disadvantage General. Suffering is inevitable in any fight for freedom, whereas you side with tyrants who seek to destroy our last hope for unity. They will fail. As will you.", "Kane", HSLColor.FromHex("FF0000"))
 			MediaCA.PlaySound(MissionDir .. "/kane_suffering.aud", 2)
 			Trigger.AfterDelay(AdjustTimeForGameSpeed(DateTime.Seconds(14)), function()
-				Media.DisplayMessage("Maybe you've started to believe your own propaganda, but I don't care. You're either evil, or delusional, and I'm doing what needs to be done to deliver justice.", "Gen. Hawthorne", HSLColor.FromHex("FF6600"))
+				Media.DisplayMessage("Maybe you've started to believe your own propaganda, I don't care. You're either evil, or delusional, and I'm doing whatever needs to be done to deliver justice.", "Gen. Hawthorne", HSLColor.FromHex("FF6600"))
 				MediaCA.PlaySound(MissionDir .. "/hth_justice.aud", 2)
 			end)
 		end)
@@ -181,6 +191,7 @@ end
 OncePerSecondChecks = function()
 	if DateTime.GameTime > 1 and DateTime.GameTime % 25 == 0 then
 		HawthorneGDI.Resources = HawthorneGDI.ResourceCapacity - 500
+		Nod.Resources = Nod.ResourceCapacity - 500
 
 		if not PlayerHasBuildings(HawthorneGDI) then
 			ScrinRebels.MarkCompletedObjective(ObjectiveEliminateHawthorne)
@@ -206,11 +217,15 @@ OncePerThirtySecondChecks = function()
 end
 
 InitNod = function()
+	AiCallForHelpResetTime[Nod.InternalName] = DateTime.Seconds(10)
 	AutoRepairAndRebuildBuildings(Nod, 15)
 	SetupRefAndSilosCaptureCredits(Nod)
 	AutoReplaceHarvesters(Nod)
+	SetupUnitDefenders(Nod, nil, nil, function(p) return p == HawthorneGDI end)
+	SetupBuildingDefenders(Nod, nil, WDist.FromCells(5), function(p) return p == HawthorneGDI end)
 
-	InitAttackSquad(Squads.Nod, Nod, HawthorneGDI)
+	InitAttackSquad(Squads.Nod1, Nod, HawthorneGDI)
+	InitAttackSquad(Squads.Nod2, Nod, HawthorneGDI)
 	InitAirAttackSquad(Squads.NodAir, Nod, HawthorneGDI)
 end
 
@@ -230,7 +245,6 @@ InitHawthorneGDI = function()
 	if IsHardOrAbove() then
 		Trigger.AfterDelay(DateTime.Minutes(20), DoCommandoDrop)
 		Trigger.AfterDelay(WolverineDropInterval[Difficulty], DoWolverineDrop)
-		InitAirAttackSquad(Squads.GDIFleetKillers, HawthorneGDI, MissionPlayers, { "pac", "deva" })
 	end
 
 	InitHawthorneGDIAttacks()
@@ -295,5 +309,6 @@ InitHawthorneGDIAttacks = function()
 	if IsHardOrAbove() then
 		InitAirAttackSquad(Squads.AntiHeavyAir, HawthorneGDI, MissionPlayers, { "Heavy" }, "ArmorType")
 		InitAirAttackSquad(Squads.AirToAir, HawthorneGDI, MissionPlayers, { "Aircraft" }, "ArmorType")
+		InitAirAttackSquad(Squads.GDIFleetKillers, HawthorneGDI, MissionPlayers, { "pac", "deva", "mshp" })
 	end
 end

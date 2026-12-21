@@ -319,6 +319,7 @@ faction-reaper =
       • Ion Conduits
 
     Bonuses:
+      • Shard Walker enhanced with blue shards
       • Resource Conversion also applies to Corrupters
       • Ichor Seed (-20% cooldown)
 
@@ -423,3 +424,7 @@ faction-nod =
 faction-scrin =
     .name = Scrin
     .description = Scrin
+
+faction-unknown =
+    .name = Unknown
+    .description = Gain vision of a unit/structure belonging to this player to reveal their faction.

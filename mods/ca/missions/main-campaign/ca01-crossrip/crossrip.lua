@@ -61,11 +61,11 @@ ScrinVehiclesIntervalMultiplier = {
 }
 
 EvacuationTime = {
-	easy = DateTime.Minutes(4) + DateTime.Seconds(30),
-	normal = DateTime.Minutes(5),
-	hard = DateTime.Minutes(5) + DateTime.Seconds(30),
-	vhard = DateTime.Minutes(5) + DateTime.Seconds(30),
-	brutal = DateTime.Minutes(5) + DateTime.Seconds(30),
+	easy = MinutesAndSeconds(4, 30),
+	normal = MinutesAndSeconds(5, 0),
+	hard = MinutesAndSeconds(5, 30),
+	vhard = MinutesAndSeconds(5, 30),
+	brutal = MinutesAndSeconds(5, 30),
 }
 
 HaloDropEntryPaths = {
@@ -96,12 +96,12 @@ HardAndAboveMainCompositions = {
 }
 
 if Difficulty == "brutal" then
-	HardAndAboveMainCompositions[2].MaxTime = DateTime.Minutes(16)
+	HardAndAboveMainCompositions[2].MaxTime = DateTime.Minutes(20)
 
 	table.insert(HardAndAboveMainCompositions, {
-		Infantry = { "e3", "e1", "e1", "e3", "shok", "e1", { "ttrp", "deso" }, "e1", "e2", "e3", "e4", "e1", "e1", "e1", "e1", "e3", "e1", { "ttrp", "deso" } },
+		Infantry = { "e3", "e1", "e1", "e3", "shok", "e1", "ttrp", "e1", "e2", "e3", "e4", "e1", "e1", "e1", "e1", "e3", "e1", "ttrp" },
 		Vehicles = { { "3tnk", "3tnk.atomic" }, "4tnk", "btr.ai", "v2rl", "v2rl", "grad", "ttra" },
-		MinTime = DateTime.Minutes(16)
+		MinTime = DateTime.Minutes(20)
 	})
 end
 
@@ -192,6 +192,7 @@ WorldLoaded = function()
 
 	TimerTicks = 0
 	Camera.Position = PlayerMcv.CenterPosition
+	SovietChronosphere.GrantCondition("is-objective")
 
 	InitObjectives(Greece)
 	AdjustPlayerStartingCashForDifficulty()
@@ -201,10 +202,6 @@ WorldLoaded = function()
 	Trigger.AfterDelay(1, function()
 		ObjectiveEstablishBase = Greece.AddObjective("Establish a base.")
 		UserInterface.SetMissionText("Establish a base.", HSLColor.Yellow)
-	end)
-
-	Trigger.OnKilled(Church, function(self, killer)
-		Actor.Create("moneycrate", true, { Owner = Greece, Location = Church.Location })
 	end)
 
 	Trigger.OnEnteredProximityTrigger(SovietChronosphere.CenterPosition, WDist.New(7 * 1024), function(a, id)
@@ -232,6 +229,7 @@ WorldLoaded = function()
 		end)
 	end)
 
+	SetupChurchMoneyCrates()
 	SetupReveals({ EntranceReveal1, EntranceReveal2 })
 	AfterWorldLoaded()
 end

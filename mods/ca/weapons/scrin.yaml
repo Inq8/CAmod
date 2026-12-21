@@ -238,6 +238,7 @@ PlasmaDiscs.Hypercharged:
 	ReloadDelay: 4
 	Range: 7c0
 	Projectile: MissileCA
+		Speed: 650
 		RangeLimit: 7c0
 	Warhead@1Dam: SpreadDamage
 		Damage: 1600
@@ -520,13 +521,24 @@ RiftCannon:
 		Damage: 1
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 	Warhead@Spawn: SpawnActor
-		Actors: riftminor
-		Range: 1
+		Actors: darkenerrift
 		ForceGround: false
 		ValidTargets: Ground, Water
 		ImpactActors: false
+		AvoidActors: true
+		AvoidActorTypes: darkenerrift
+	Warhead@Refresh: GrantExternalConditionCA
+		Range: 256
+		Duration: 144
+		Condition: rift-active
+		ValidTargets: DarkenerRift
+	Warhead@Intensify: GrantExternalConditionCA
+		Range: 256
+		Condition: rift-intensity
+		ValidTargets: DarkenerRift
+		Delay: 1
 
-MiniRift:
+DarkenerRift:
 	ReloadDelay: 10
 	Range: 1c0
 	Projectile: InstantHit
@@ -572,6 +584,17 @@ MiniRift:
 		FadeFrames: 180
 		FadeInFrames: 15
 
+DarkenerRift2:
+	Inherits: DarkenerRift
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c0
+	Warhead@2Dam: SpreadDamage
+		Spread: 1c0
+	Warhead@3Slow: GrantExternalConditionCA
+		Range: 1c512
+	Warhead@4Slow: GrantExternalConditionCA
+		Range: 3c0
+
 CyberscrinLaser:
 	Inherits: DevourerLaser
 	Report: cscr-fire1.aud
@@ -602,9 +625,9 @@ CorrupterSpew:
 	ReloadDelay: 100
 	Burst: 30
 	BurstDelays: 3
-	Range: 7c0
+	Range: 7c512
 	Projectile: Bullet
-		Speed: 110
+		Speed: 135
 		TrailImage: tibspew1
 		Image: tibspew2
 		LaunchAngle: 62
@@ -622,7 +645,7 @@ CorrupterSpew:
 			Wood: 125
 			Light: 90
 			Heavy: 30
-			Concrete: 30
+			Concrete: 70
 			Brick: 5
 	Warhead@2Smu: LeaveSmudge
 		SmudgeType: Scorch-NoFlame
@@ -654,6 +677,7 @@ CorrupterSpewCharged:
 			Concrete: 0
 			Light: 0
 			Heavy: 0
+			Brick: 0
 	Warhead@1Dam: SpreadDamage
 		DamageTypes: Prone50Percent, TriggerProne, RadiationDeath
 
@@ -661,15 +685,24 @@ CorrupterExplode:
 	Inherits: UnitExplodeIraqTank
 	Warhead@1Dam_impact: SpreadDamage
 		Damage: 1000
+		ValidRelationships: Enemy, Neutral
 	Warhead@4Dam_areanuke1: SpreadDamage
 		Damage: 500
+		ValidRelationships: Enemy, Neutral
+	Warhead@HealImpact: SpreadDamage
+		Spread: 1c0
+		Falloff: 368, 135, 50, 18, 0
+		Damage: -500
+		ValidTargets: Scrin
+		ValidRelationships: Ally
 	Warhead@3Eff_impact: CreateEffect
 		Explosions: med_chem
 		ExplosionPalette: tdeffect
 		ImpactSounds: vtoxcona.aud, vtoxconb.aud, vtoxconc.aud
 	-Warhead@6Eff_areanuke1:
+	-Warhead@18Radio:
 	Warhead@Shrap: FireShrapnel
-		Weapon: ChemDebris
+		Weapon: CorrupterExplodeDebris
 		Amount: 5
 		AimChance: 0
 		ValidTargets: Ground, Water, Infantry, Vehicle
@@ -736,10 +769,23 @@ RuinerCannonCharged:
 		AimChance: 0
 		ValidTargets: Ground, Water, Infantry, Vehicle
 		ThrowWithoutTarget: true
+	Warhead@18Radio: CreateTintedCells
+		Spread: 2c0
+		Level: 200
+		Falloff: 100, 32
+		LayerName: radioactivity.weak
+		GlowScale: 1.5
+		GlowFadeFrames: 30
+		GlowFadeInFrames: 12
+	Warhead@2irrad: GrantExternalConditionCA
+		Range: 0c512
+		Duration: 250
+		Condition: irradiated
+		ValidTargets: Vehicle, Ship
 
 TripodLaser:
 	Inherits: ^ScrinPlasmaBeam
-	Range: 5c256
+	Range: 5c512
 	Report: tripod-fire1.aud, tripod-fire2.aud, tripod-fire3.aud
 	ReloadDelay: 65
 	Projectile: PlasmaBeam
@@ -944,7 +990,7 @@ EnervatorBolts:
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath, TankBuster, AirToGround
 	Warhead@2Sup: GrantExternalConditionCA
 		Range: 0c768
-		Duration: 75
+		Duration: 25
 		Condition: suppression
 		ValidTargets: Vehicle, Ship, Structure
 	Warhead@3Eff: CreateEffect
@@ -1413,6 +1459,18 @@ ShardWalkerShards:
 			Heavy: 10
 			Concrete: 10
 
+BlueShardWalkerShards:
+	Inherits: ShardWalkerShards
+	StartBurstReport: bshw-fire1.aud
+	Projectile: MissileCA
+		Image: cryomiss
+		ContrailStartColor: 463aff
+		ContrailStartColorAlpha: 128
+	Warhead@1Dam: SpreadDamage
+		Damage: 3100
+	Warhead@3Eff: CreateEffect
+		Image: bshardhit
+
 ShardWalkerShardsAA:
 	Inherits: ShardLauncher
 	ReloadDelay: 35
@@ -1430,6 +1488,20 @@ ShardWalkerShardsAA:
 		-Range:
 		Spread: 128
 		Falloff: 100, 50, 14, 0
+
+BlueShardWalkerShardsAA:
+	Inherits: ShardWalkerShardsAA
+	StartBurstReport: bshw-fire1.aud
+	Projectile: MissileCA
+		Image: cryomiss
+		ContrailStartColor: 463aff
+		ContrailStartColorAlpha: 128
+	Warhead@1Dam: SpreadDamage
+		Damage: 2100
+	Warhead@smallDamage: SpreadDamage
+		Damage: 2100
+	Warhead@3Eff: CreateEffect
+		Image: bshardhit
 
 LaceratorShards:
 	Inherits: RavagerShards
@@ -1467,6 +1539,7 @@ LaceratorShards.Hypercharged:
 	Range: 7c0
 	Report: lacerator-hyperfire1.aud, lacerator-hyperfire2.aud
 	Projectile: MissileCA
+		Speed: 548
 		ContrailStartWidth: 0c48
 		ContrailStartColor: 7e00ff
 	Warhead@1Dam: SpreadDamage
@@ -1568,33 +1641,9 @@ WatcherDart:
 
 WatcherDartCollector:
 	Inherits: WatcherDart
-	Warhead@Arc: FireShrapnel
-		Weapon: WatcherDartArc
-		AimChance: 100
-		Amount: 5
-		ThrowWithoutTarget: false
-		AimTargetStances: Enemy
 	Warhead@Suppression: GrantExternalConditionCA
 		Range: 0c42
 		Duration: 75
-		Condition: suppression
-		ValidRelationships: Enemy, Neutral
-
-WatcherDartArc:
-	Range: 3c0
-	Projectile: PlasmaBeam
-		Duration: 7
-		Colors: ad76c408
-		InnerLightness: 200
-		OuterLightness: 100
-		Radius: 2
-		Distortion: 150
-		DistortionAnimation: 150
-		SegmentLength: 350
-		ZOffset: 512
-	Warhead@Suppression: GrantExternalConditionCA
-		Range: 0c42
-		Duration: 25
 		Condition: suppression
 		ValidRelationships: Enemy, Neutral
 
@@ -1635,13 +1684,6 @@ Rift:
 SuppressionField:
 	Projectile: InstantExplode
 	ReloadDelay: 999
-	ValidTargets: Ground, Air, AirSmall, Ship
-	# extra suppression range vs aircraft
-	Warhead@Suppression: GrantExternalConditionCA
-		Range: 4c512
-		Duration: 600
-		Condition: suppression
-		ValidTargets: Air, AirSmall
 	Warhead@Distort: HeatDistortion
 		Scale: 0.5
 		FadeFrames: 280
@@ -1649,24 +1691,12 @@ SuppressionField:
 	Warhead@GlowImpact: GlowImpact
 		Color: f454d0
 		Scale: 1.5
-		FadeFrames: 180
+		FadeFrames: 100
 		FadeInFrames: 5
 
 BuzzerSpawner:
 	ReloadDelay: 999
 	Projectile: InstantExplode
-	Warhead@1Dam: HealthPercentageDamage
-		Spread: 341
-		Damage: 75
-		Versus:
-			None: 100
-			Wood: 1
-			Light: 30
-			Heavy: 1
-			Concrete: 1
-			Brick: 0
-		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
-		ValidRelationships: Enemy, Neutral
 	Warhead@Spawn: SpawnActor
 		Actors: buzz
 		Range: 1
@@ -1708,6 +1738,24 @@ BuzzerVortex:
 			Concrete: 3
 			Brick: 0
 		DamageTypes: BulletDeath
+		ValidRelationships: Enemy, Neutral
+
+BuzzerVortexBurst:
+	ReloadDelay: 999
+	Range: 1c0
+	ValidTargets: Ground, Water
+	Projectile: InstantHit
+	Warhead@1Dam: HealthPercentageDamage
+		Spread: 341
+		Damage: 75
+		Versus:
+			None: 100
+			Wood: 1
+			Light: 30
+			Heavy: 1
+			Concrete: 1
+			Brick: 0
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 		ValidRelationships: Enemy, Neutral
 
 BuzzerTargeting:
@@ -1901,29 +1949,32 @@ LeecherBeam:
 	ReloadDelay: 60
 	Burst: 9
 	BurstDelays: 5
-	Projectile: PlasmaBeam
-		Duration: 7
-		Colors: ee000008
-		InnerLightness: 200
-		OuterLightness: 100
-		Radius: 2
-		Distortion: 150
-		DistortionAnimation: 150
-		SegmentLength: 350
+	Projectile: EnergyBolt
 		Inaccuracy: 128
-		GlowColor: ff0000
+		Width: 32
+		Color: ff444490
+		SecondaryBeam: true
+		SecondaryBeamWidth: 64
+		SecondaryBeamColor: cc000070
+		Speed: 350
+		Duration: 15
+		SegmentLength: 256
+		MaxJitterRate: 64
+		MaxJitterHorizontal: 128
+		MaxJitterVertical: 128
+		Reversed: true
 		GlowScale: 0.4
+		ZOffset: 2048
 	Warhead@1Dam: SpreadDamage
-		Spread: 288
-		Falloff: 100, 45, 20, 7, 0
-		Damage: 3250
+		Spread: 42
+		Damage: 3850
 		DamageTypes: Prone50Percent, TriggerProne, AtomizedDeath, FlakVestMitigatedMinor
 		Versus:
 			None: 100
 			Light: 50
 			Wood: 60
 			Heavy: 15
-			Concrete: 15
+			Concrete: 35
 			Brick: 5
 	Warhead@DRAIN: GrantExternalConditionCA
 		Range: 1c512
@@ -1935,15 +1986,36 @@ LeecherBeam:
 		ExplosionPalette: scrin
 		Image: leechhitlg
 		Inaccuracy: 256
+	Warhead@Arc: FireShrapnel
+		Weapon: LeecherBeamArc
+		Amount: 1
+		AimChance: 100
+		ThrowWithoutTarget: false
+		AimTargetStances: Enemy, Neutral
 
-LeecherOrbHeal:
-	ReloadDelay: 25
+LeecherBeamArc:
+	Inherits: LeecherBeam
+	ValidTargets: Vehicle, Ship, Infantry
+	Range: 2c512
+	-StartBurstReport:
+	-Burst:
+	-BurstDelays:
+	-Warhead@Arc:
+	Warhead@3Eff: CreateEffect
+		Image: leechhit
+	Projectile: EnergyBolt
+		Width: 24
+		SecondaryBeamWidth: 48
+		Speed: 250
+		Duration: 7
+
+LeecherOrb:
+	ReloadDelay: 5
 	Range: 1c0
-	ValidTargets: Ground, Water
 	Projectile: InstantHit
 	Warhead@1Dam: SpreadDamage
 		Spread: 1c768
-		Damage: -1650
+		Damage: -330
 		Falloff: 100, 100, 0
 		ValidTargets: Healable, Repairable
 		Versus:
@@ -1951,11 +2023,49 @@ LeecherOrbHeal:
 			Light: 75
 			Heavy: 100
 		ValidRelationships: Ally
+	Warhead@zaps: FireShrapnel
+		Weapon: CoalescenceZap
+		Amount: 1
+		AimChance: 100
+		AllowDirectHit: true
+		ThrowWithoutTarget: false
+		AimTargetStances: Enemy, Neutral
 
-LeecherOrbHealInit:
+LeecherOrbInit:
+	Inherits: LeecherOrb
 	ReloadDelay: 1500
 	Warhead@1Dam: SpreadDamage
-		Damage: -5000
+		Damage: -3300
+
+CoalescenceZap:
+	Inherits: LeecherBeam
+	Range: 3c512
+	ValidTargets: Infantry, Vehicle, Structure, Ship
+	Burst: 7
+	Projectile: EnergyBolt
+		Speed: 550
+		Duration: 7
+		Color: ff444470
+		SecondaryBeamColor: cc000050
+	Warhead@1Dam: SpreadDamage
+		Spread: 160
+		Damage: 150
+		Versus:
+			None: 100
+			Light: 100
+			Wood: 50
+			Heavy: 100
+			Concrete: 50
+		DamageTypes: TriggerProne, AtomizedDeath
+	Warhead@3Eff: CreateEffect
+		Image: leechhit
+		Inaccuracy: 128
+	Warhead@SLOW: GrantExternalConditionCA
+		Range: 0c768
+		Duration: 30
+		Condition: slowed
+		ValidTargets: Vehicle, Cyborg
+	-Warhead@Arc:
 
 GreaterCoalescenceSpawner:
 	ReloadDelay: 999
@@ -1988,32 +2098,8 @@ GreaterCoalescence:
 		AimTargetStances: Enemy, Neutral
 
 GreaterCoalescenceZap:
-	Inherits: LeecherBeam
+	Inherits: CoalescenceZap
 	Range: 4c512
-	ValidTargets: Infantry, Vehicle, Structure, Ship
-	Burst: 7
-	Projectile: PlasmaBeam
-		Duration: 6
-		Inaccuracy: 0
-		Colors: ee000006
-	Warhead@1Dam: SpreadDamage
-		Spread: 160
-		Damage: 150
-		Versus:
-			None: 100
-			Light: 100
-			Wood: 50
-			Heavy: 100
-			Concrete: 50
-		DamageTypes: TriggerProne, AtomizedDeath
-	Warhead@3Eff: CreateEffect
-		Image: leechhit
-		Inaccuracy: 128
-	Warhead@SLOW: GrantExternalConditionCA
-		Range: 0c768
-		Duration: 30
-		Condition: slowed
-		ValidTargets: Vehicle, Cyborg
 
 TiberiumCoalescence:
 	Inherits: GreaterCoalescence
@@ -2027,9 +2113,19 @@ TiberiumCoalescenceZap:
 	Inherits: GreaterCoalescenceZap
 	Range: 4c512
 	ValidTargets: Infantry, Vehicle, Structure, Ship, Air, AirSmall
+	-Projectile:
 	Projectile: PlasmaBeam
-		Colors: 00660006
 		Duration: 9
+		Colors: 00880006
+		InnerLightness: 200
+		OuterLightness: 100
+		Radius: 2
+		Distortion: 150
+		DistortionAnimation: 150
+		SegmentLength: 350
+		Inaccuracy: 128
+		GlowColor: 006600
+		GlowScale: 0.4
 	Warhead@1Dam: SpreadDamage
 		Damage: 800
 		Versus:
